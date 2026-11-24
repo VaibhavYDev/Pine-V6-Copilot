@@ -12,6 +12,7 @@ from pipeline.answer import APP_TIMEOUT, MAX_TOKENS
 HELPER = Path(__file__).resolve().parents[1] / "review" / "one_live_finish_reason.py"
 AUTHORIZED = ["--authorize-one-live-call"]
 TYPED_KEY = "typed-writer-key"
+EXPORTED_KEY = "exported-writer-key"
 REPLY_TEXT = "READY, plus reply text that must stay private"
 STOPPED = Reply(REPLY_TEXT, 14, 3, "writer-model-2026", 210, "stop", 1)
 
@@ -42,9 +43,12 @@ def environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def run_probe(
-    monkeypatch: pytest.MonkeyPatch, outcome: Reply | Exception, typed_key: str = TYPED_KEY
+    monkeypatch: pytest.MonkeyPatch, outcome: Reply | Exception, typed_key: str | None = TYPED_KEY
 ) -> tuple[int, list[dict[str, object]]]:
-    """Run the authorized helper against a fake chat() that records each call, then returns or raises `outcome`."""
+    """Run the authorized helper against a fake chat() that records each call, then returns or raises `outcome`.
+
+    `typed_key` is what the key prompt returns; None fails the test if the helper prompts at all.
+    """
     helper = load_helper()
     calls: list[dict[str, object]] = []
 
@@ -57,8 +61,13 @@ def run_probe(
             raise outcome
         return outcome
 
+    def fake_getpass(prompt: str) -> str:
+        if typed_key is None:
+            pytest.fail("the helper asked for a key although CHAT_API_KEY was set")
+        return typed_key
+
     monkeypatch.setattr(helper, "chat", fake_chat)
-    monkeypatch.setattr(helper, "getpass", lambda prompt: typed_key)
+    monkeypatch.setattr(helper, "getpass", fake_getpass)
     return helper.main(AUTHORIZED), calls
 
 
@@ -113,19 +122,52 @@ def test_a_failed_call_prints_only_the_sanitized_reason(
 
 
 @pytest.mark.parametrize(
-    ("setting", "value", "typed_key"),
-    [
-        ("CHAT_MODEL", "", TYPED_KEY),
-        ("CHAT_BASE_URL", "https://api.openai.com/v1", TYPED_KEY),
-        ("CHAT_API_KEY", "", ""),
-    ],
-    ids=["no model", "unapproved host", "no key typed"],
+    ("setting", "value"),
+    [("CHAT_MODEL", ""), ("CHAT_BASE_URL", "https://api.openai.com/v1")],
+    ids=["no model", "unapproved host"],
 )
 def test_config_rejects_incomplete_settings_before_any_request(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], setting: str, value: str, typed_key: str
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], setting: str, value: str
 ) -> None:
     monkeypatch.setenv(setting, value)
-    status, calls = run_probe(monkeypatch, STOPPED, typed_key)
+    status, calls = run_probe(monkeypatch, STOPPED)
     assert (status, calls) == (1, [])
     assert setting in capsys.readouterr().out
     assert "CHAT_API_KEY" not in os.environ
+
+
+@pytest.mark.parametrize(
+    ("outcome", "expected_status"),
+    [(STOPPED, 0), (ModelCallError("Writer model writer-model failed: HTTP 429, rate limited"), 1)],
+    ids=["reply", "failed call"],
+)
+def test_an_existing_key_is_used_without_a_prompt_and_left_in_place(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    outcome: Reply | Exception,
+    expected_status: int,
+) -> None:
+    monkeypatch.setenv("CHAT_API_KEY", EXPORTED_KEY)
+    status, calls = run_probe(monkeypatch, outcome, typed_key=None)
+    assert (status, [call["key"] for call in calls]) == (expected_status, [EXPORTED_KEY])
+    assert os.environ["CHAT_API_KEY"] == EXPORTED_KEY
+    assert EXPORTED_KEY not in capsys.readouterr().out
+
+
+def test_an_empty_variable_is_replaced_by_the_typed_key_and_then_restored(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CHAT_API_KEY", "")
+    status, calls = run_probe(monkeypatch, STOPPED)
+    assert (status, [call["key"] for call in calls]) == (0, [TYPED_KEY])
+    assert os.environ["CHAT_API_KEY"] == ""
+
+
+@pytest.mark.parametrize("existing", [None, ""], ids=["unset", "empty"])
+def test_no_key_means_no_request(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], existing: str | None
+) -> None:
+    if existing is not None:
+        monkeypatch.setenv("CHAT_API_KEY", existing)
+    status, calls = run_probe(monkeypatch, STOPPED, typed_key="")
+    assert (status, calls) == (1, [])
+    assert "no request sent" in capsys.readouterr().out
+    assert os.environ.get("CHAT_API_KEY") == existing

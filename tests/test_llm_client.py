@@ -115,9 +115,12 @@ def completion(model: str = "writer-model", usage: bool = True, finish_reason: s
     )
 
 
-def provider_error(cls: type[openai.APIStatusError], status: int, message: str = "provider message") -> Exception:
+def provider_error(
+    cls: type[openai.APIStatusError], status: int, message: str = "provider message", body: object | None = None
+) -> Exception:
+    """`body` is the error object the SDK takes from the response's "error" field."""
     request = httpx2.Request("POST", GROQ_URL)
-    return cls(message, response=httpx2.Response(status, request=request), body=None)
+    return cls(message, response=httpx2.Response(status, request=request), body=body)
 
 
 def timed_out() -> Exception:
@@ -197,6 +200,77 @@ def test_a_permanent_failure_is_not_retried(provider: SimpleNamespace, error: Ex
         chat(MESSAGES, "writer-model", 10, 0)
     assert len(provider.clients[0].requests) == 1
     assert provider.sleeps == []
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (provider_error(openai.AuthenticationError, 401), "HTTP 401, authentication failed; check CHAT_API_KEY"),
+        (
+            provider_error(openai.PermissionDeniedError, 403, body={"type": "permissions_error"}),
+            "HTTP 403, permission denied; check CHAT_API_KEY and what its project may access"
+            " (provider type permissions_error)",
+        ),
+        (
+            provider_error(openai.NotFoundError, 404, body={"type": "invalid_request_error", "code": "model_not_found"}),
+            "HTTP 404, model or endpoint not found; check CHAT_MODEL and CHAT_BASE_URL"
+            " (provider code model_not_found, type invalid_request_error)",
+        ),
+        (
+            provider_error(
+                openai.BadRequestError, 400, body={"type": "invalid_request_error", "code": "blocked_api_access"}
+            ),
+            "HTTP 400, request rejected (provider code blocked_api_access, type invalid_request_error)",
+        ),
+        (
+            provider_error(openai.BadRequestError, 400, body={"type": "invalid_request_error", "param": "max_tokens"}),
+            "HTTP 400, request rejected (provider type invalid_request_error, param max_tokens)",
+        ),
+        (provider_error(openai.BadRequestError, 400, body="not a JSON object"), "HTTP 400, request rejected"),
+    ],
+    ids=["401", "403", "unknown model", "spend limit block", "rejected parameter", "no provider fields"],
+)
+def test_a_rejected_request_reports_its_status_and_known_provider_fields(
+    provider: SimpleNamespace, error: Exception, reason: str
+) -> None:
+    provider.outcomes.append(error)
+    with pytest.raises(ModelCallError) as failure:
+        chat(MESSAGES, "writer-model", 10, 0)
+    assert str(failure.value) == f"Writer model writer-model failed: {reason}"
+
+
+def test_unknown_provider_error_fields_are_flagged_but_never_shown(provider: SimpleNamespace) -> None:
+    body = {"code": "organization_restricted", "type": "server_error", "param": "messages[0].content"}
+    provider.outcomes.append(provider_error(openai.BadRequestError, 400, body=body))
+    with pytest.raises(ModelCallError) as failure:
+        chat(MESSAGES, "writer-model", 10, 0)
+    assert str(failure.value) == (
+        "Writer model writer-model failed: HTTP 400, request rejected"
+        " (provider code unrecognized, type unrecognized, param unrecognized)"
+    )
+
+
+def test_secrets_in_provider_error_fields_never_reach_errors_or_logs(
+    provider: SimpleNamespace, caplog: pytest.LogCaptureFixture
+) -> None:
+    key_like = "gsk_" + "x" * 52
+    message = f"Incorrect API key provided: {key_like} while handling {PROMPT}"
+    # The code is shaped like an identifier and the type starts with a known value; neither is shown.
+    body = {"message": message, "code": WRITER_KEY, "type": f"invalid_request_error {PROMPT}", "param": key_like}
+    provider.outcomes.extend(
+        [provider_error(openai.RateLimitError, 429, message, body), provider_error(openai.BadRequestError, 400, message, body)]
+    )
+    caplog.set_level(logging.WARNING, logger="llm.client")
+    with pytest.raises(ModelCallError) as failure:
+        chat(MESSAGES, "writer-model", 10, 0)
+    assert str(failure.value) == (
+        "Writer model writer-model failed: HTTP 400, request rejected"
+        " (provider code unrecognized, type unrecognized, param unrecognized)"
+    )
+    assert "retrying once" in caplog.text
+    for secret in (WRITER_KEY, key_like, PROMPT):
+        assert secret not in str(failure.value)
+        assert secret not in caplog.text
 
 
 @pytest.mark.parametrize("finish_reason", ["stop", "length", "content_filter"])
@@ -352,8 +426,8 @@ def test_a_transient_embedding_failure_is_retried_once(gemini: SimpleNamespace, 
     ("error", "hint"),
     [
         (gemini_error(400), "HTTP 400, request rejected"),
-        (gemini_error(401), "check GEMINI_API_KEY"),
-        (gemini_error(403), "check GEMINI_API_KEY"),
+        (gemini_error(401), "authentication failed; check GEMINI_API_KEY"),
+        (gemini_error(403), "permission denied; check GEMINI_API_KEY"),
         (gemini_error(404), "check EMBED_MODEL"),
         (gemini_transport_error(httpx2.ConnectError), "could not reach the Gemini API"),
     ],

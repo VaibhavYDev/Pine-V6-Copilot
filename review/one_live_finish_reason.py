@@ -17,8 +17,15 @@ def main(argv: list[str] | None = None) -> int:
     if not parser.parse_args(argv).authorize_one_live_call:
         parser.error("No request sent. Pass --authorize-one-live-call only after setting provider spending limits.")
 
-    # Typed rather than exported, so the key stays out of shell history; config.py reads it in this process only.
-    os.environ["CHAT_API_KEY"] = getpass("Writer API key (not shown or saved): ").strip()
+    # A key already set in this shell is used as it is. Otherwise it is typed, never shown and kept out of
+    # shell history; config.py reads it from this process only.
+    existing_key = os.environ.get("CHAT_API_KEY")
+    if not existing_key:
+        typed_key = getpass("Writer API key (not shown or saved): ").strip()
+        if not typed_key:
+            print("No key supplied; no request sent.")
+            return 1
+        os.environ["CHAT_API_KEY"] = typed_key
     try:
         # The pipeline's own output limit and timeout, so "length" here means real drafts would be cut short too.
         reply = chat(PROBE_MESSAGES, writer_model(), max_tokens=MAX_TOKENS, temperature=0.0, timeout=APP_TIMEOUT)
@@ -27,7 +34,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No reply: {error}")
         return 1
     finally:
-        os.environ.pop("CHAT_API_KEY", None)
+        # Leave CHAT_API_KEY as it was before the probe: only a key this helper added is removed.
+        if existing_key is None:
+            os.environ.pop("CHAT_API_KEY", None)
+        else:
+            os.environ["CHAT_API_KEY"] = existing_key
 
     # The reply text is never printed.
     print("model:", reply.model)

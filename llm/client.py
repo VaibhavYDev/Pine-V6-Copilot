@@ -18,6 +18,15 @@ RETRY_DELAY_SECONDS = 2.0
 # BLUEPRINT 11.4: documents and questions are embedded with different task types.
 EMBED_TASKS = ("RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY")
 GEMINI_EMBED_URL = "https://generativelanguage.googleapis.com/"
+# A provider error's code, type and parameter are reported only when they match these known values. The provider
+# controls those fields, and its free-text message is never reported: either can quote the request or the key.
+PROVIDER_CODES = frozenset({
+    "blocked_api_access", "context_length_exceeded", "invalid_api_key", "model_decommissioned", "model_not_found",
+    "model_terms_required", "rate_limit_exceeded", "unsupported_parameter", "unsupported_value",
+})
+PROVIDER_TYPES = frozenset({"invalid_request_error", "permissions_error"})
+# The parameters chat() sends.
+REQUEST_PARAMS = frozenset({"model", "messages", "max_tokens", "temperature"})
 
 logger = logging.getLogger(__name__)
 
@@ -86,14 +95,32 @@ def failure(endpoint: ModelEndpoint, error: openai.APIError, timeout: float) -> 
         reason = f"timed out after {timeout:g} s"
     elif isinstance(error, openai.APIStatusError):
         reason = status_reason(error.status_code, f"{prefix}_API_KEY", f"{prefix}_MODEL and {prefix}_BASE_URL")
+        reason += provider_detail(error)
     else:
         reason = f"could not reach {prefix}_BASE_URL"
     return f"{describe(endpoint)} failed: {reason}"
 
 
+def provider_detail(error: openai.APIStatusError) -> str:
+    """Known provider error fields, e.g. " (provider code blocked_api_access)"; other values are only flagged."""
+    fields = []
+    for name, value, known in (
+        ("code", error.code, PROVIDER_CODES),
+        ("type", error.type, PROVIDER_TYPES),
+        ("param", error.param, REQUEST_PARAMS),
+    ):
+        if isinstance(value, str) and value in known:
+            fields.append(f"{name} {value}")
+        elif value:
+            fields.append(f"{name} unrecognized")
+    return f" (provider {', '.join(fields)})" if fields else ""
+
+
 def status_reason(status: int, key_setting: str, model_settings: str) -> str:
-    if status in (401, 403):
-        return f"HTTP {status}, authentication failed; check {key_setting}"
+    if status == 401:
+        return f"HTTP 401, authentication failed; check {key_setting}"
+    if status == 403:
+        return f"HTTP 403, permission denied; check {key_setting} and what its project may access"
     if status == 404:
         return f"HTTP 404, model or endpoint not found; check {model_settings}"
     if status == 429:
