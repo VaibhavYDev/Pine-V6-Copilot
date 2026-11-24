@@ -1,0 +1,7 @@
+script_id,origin,compiles,first_error,checked_on
+36f2eba7b76bc729cd7838bd7f4a9b50e3fca0ed699c7e88b6f3d30b474d1173,fixture,no,"The ""strategy.entry"" function does not have an argument with the name ""when"" (CE10120)",2026-11-24
+bb9fca10dd749b7f1f25b3c6bf0f12ef8ae1ecb70244659dc48d0b9bbaaf8741,fixture,yes,,2026-11-24
+b596798da21f00bd24b3f49b8896b661a1fa38b700510724e286462ac20ba0d3,fixture,no,"The ""plot"" function does not have an argument with the name ""transp"" (CE10120)",2026-11-24
+a2ec6908130c9442b7d6e74d0ea84c754ee6ca47a95b9b5fcec4b293f261361b,fixture,yes,,2026-11-24
+0d18de1b75ed09d8ad9c75e08f3fc759328e99a9ffed567a7b63cb0939b391f3,fixture,no,"Cannot use ""plot"" in local scope (CE10188)",2026-11-24
+ee58a9f40a85b691979950c9b9492d9f1d0fade116358b4c59c36e716cfcc1ba,fixture,yes,,2026-11-24

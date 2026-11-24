@@ -1,9 +1,9 @@
 # Pine v6 Copilot — Checker Rules and Owner Verification Ledger
 
 **Specification:** `BLUEPRINT.md` v1.1, sections 9.1–9.7  
-**Document status:** Draft rule catalog and proposed test inputs; **not a record of successful Pine Editor tests**  
+**Document status:** Draft rule catalog and proposed test inputs. Pine Editor results are recorded only for the six M2 fixtures (2026-11-24); no other rule or fixture has a Pine Editor result.\
 **Prepared:** 2026-11-11  
-**Owner verification:** Pending
+**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24); promotion pending. All other rules pending.
 
 This file defines candidate diagnostics for Pine Script v6. It is not a copy of the official language reference, a compilation certificate, or the reusable script library. The 25 scripts under `tests/fixtures/` (the six M2 fixtures below, then 19 more for E07, E11, E14 and E15) are **original small examples prepared for this project**, not copied from GitHub. They must be reviewed and manually tested by the owner before any rule is promoted to `error`.
 
@@ -27,22 +27,22 @@ This file defines candidate diagnostics for Pine Script v6. It is not a copy of 
 
 ## M2 owner verification — six original fixture scripts
 
-Each example below is an **unverified draft**. The same text is included as a `.pine` file in this package. The `Pine Editor` result fields deliberately remain `NOT TESTED`. The expected line is a checker-design expectation, **not** a verified editor diagnostic location.
+Each pair below is an original fixture; its code blocks are identical to the files in `tests/fixtures/`. The owner's Pine Editor results for all six files (2026-11-24) are recorded in each entry and in the M2 verification record below. The expected line and column are the checker's finding position; for each bad fixture the editor reported the same line.
 
 ## E01 — Removed `when` argument on strategy orders
 
 - **Severity:** warning
-- **Evidence status:** Documentation supports the candidate rule; **Pine Editor results NOT TESTED**. Owner may change to `error` after evidence is recorded.
+- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
 - **Flags:** A named `when = ...` argument passed to one of the documented applicable `strategy.*` order functions.
 - **Does not flag:** `when` on an unrelated function, a user-defined function, a string/comment, or a positional argument.
 - **Why:** Pine v6 removed `when` on applicable strategy order functions; use `if` to guard the order.
 - **Message (template):** `when` is not supported by {function}() in Pine v6. Guard the call with `if`.
 - **Reference:** https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/
 - **Initial function coverage to verify:** `strategy.entry` in this pair; `strategy.order`, `strategy.exit`, `strategy.close`, `strategy.close_all`, `strategy.cancel`, `strategy.cancel_all` need separate coverage before enabling them.
-- **Bad fixture:** `tests/fixtures/E01_bad.pine` — expected finding line **4**.
-- **OK fixture:** `tests/fixtures/E01_ok.pine` — no finding of E01 expected; compile result pending.
-- **Pine Editor, bad:** **NOT TESTED**. Compiles? `UNKNOWN`; first error (verbatim): `PENDING`; editor line: `PENDING`; date: `PENDING`.
-- **Pine Editor, OK:** **NOT TESTED**. Compiles? `UNKNOWN`; warnings: `PENDING`; date: `PENDING`.
+- **Bad fixture:** `tests/fixtures/E01_bad.pine` — expected finding line **4**, column **38**.
+- **OK fixture:** `tests/fixtures/E01_ok.pine` — no finding of E01 expected; compiled in the Pine Editor on 2026-11-24.
+- **Pine Editor, bad:** **TESTED**. Compiles? `NO`; first error (verbatim): `The "strategy.entry" function does not have an argument with the name "when" (CE10120)`; editor line: `4` (cursor column 39, counted from 1); problems shown: `1`; date: `2026-11-24`.
+- **Pine Editor, OK:** **TESTED**. Compiles? `YES`; warnings: none shown; date: `2026-11-24`.
 - **Expected checker warnings on OK:** None for E01; other findings must be evaluated separately.
 - **Fixture SHA-256:** bad `36f2eba7b76bc729cd7838bd7f4a9b50e3fca0ed699c7e88b6f3d30b474d1173`; ok `bb9fca10dd749b7f1f25b3c6bf0f12ef8ae1ecb70244659dc48d0b9bbaaf8741` (LF-encoded exact file bytes).
 
@@ -71,17 +71,17 @@ if longSignal
 ## E02 — Removed `transp` argument on plotting/visual functions
 
 - **Severity:** warning
-- **Evidence status:** Documentation supports the candidate rule; **Pine Editor results NOT TESTED**. Owner may change to `error` after evidence is recorded.
+- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
 - **Flags:** A named `transp` argument on an applicable v6 visual function.
 - **Does not flag:** `transp` as a local variable or in a string; custom functions with that parameter; `color.new` transparency settings.
 - **Why:** Pine v6 removed the standalone `transp` parameter; transparency is supplied in the color.
 - **Message (template):** `transp` is not supported by {function}() in Pine v6. Use `color.new()` when appropriate.
 - **Reference:** https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/
 - **Initial function coverage to verify:** `plot` in this pair; `bgcolor`, `fill`, `plotarrow`, `plotchar`, `plotshape` need separate verification.
-- **Bad fixture:** `tests/fixtures/E02_bad.pine` — expected finding line **3**.
-- **OK fixture:** `tests/fixtures/E02_ok.pine` — no finding of E02 expected; compile result pending.
-- **Pine Editor, bad:** **NOT TESTED**. Compiles? `UNKNOWN`; first error (verbatim): `PENDING`; editor line: `PENDING`; date: `PENDING`.
-- **Pine Editor, OK:** **NOT TESTED**. Compiles? `UNKNOWN`; warnings: `PENDING`; date: `PENDING`.
+- **Bad fixture:** `tests/fixtures/E02_bad.pine` — expected finding line **3**, column **30**.
+- **OK fixture:** `tests/fixtures/E02_ok.pine` — no finding of E02 expected; compiled in the Pine Editor on 2026-11-24.
+- **Pine Editor, bad:** **TESTED**. Compiles? `NO`; first error (verbatim): `The "plot" function does not have an argument with the name "transp" (CE10120)`; editor line: `3` (cursor column 31, counted from 1); problems shown: `1`; date: `2026-11-24`.
+- **Pine Editor, OK:** **TESTED**. Compiles? `YES`; warnings: none shown; date: `2026-11-24`.
 - **Expected checker warnings on OK:** None for E02; other findings must be evaluated separately.
 - **Fixture SHA-256:** bad `b596798da21f00bd24b3f49b8896b661a1fa38b700510724e286462ac20ba0d3`; ok `a2ec6908130c9442b7d6e74d0ea84c754ee6ca47a95b9b5fcec4b293f261361b` (LF-encoded exact file bytes).
 
@@ -107,17 +107,17 @@ plot(close, color=color.new(color.blue, 50))
 ## E13 — Plot-like calls inside a local scope
 
 - **Severity:** warning
-- **Evidence status:** Documentation supports the candidate rule; **Pine Editor results NOT TESTED**. Owner may change to `error` after evidence is recorded.
+- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
 - **Flags:** A restricted visual function call inside an `if`, `for`, `while`, `switch` or function local block.
 - **Does not flag:** The same call at global scope with a conditional plotted series/color; drawings that are valid in local scope.
 - **Why:** Plot-style visuals are restricted to global scope in Pine.
 - **Message (template):** {function}() cannot be called in a local scope. Move it to global scope and make its series or color conditional.
 - **Reference:** https://www.tradingview.com/pine-script-docs/faq/techniques/
 - **Initial function coverage to verify:** `plot` inside `if` in this pair; other function/scope combinations require separate verification.
-- **Bad fixture:** `tests/fixtures/E13_bad.pine` — expected finding line **4**.
-- **OK fixture:** `tests/fixtures/E13_ok.pine` — no finding of E13 expected; compile result pending.
-- **Pine Editor, bad:** **NOT TESTED**. Compiles? `UNKNOWN`; first error (verbatim): `PENDING`; editor line: `PENDING`; date: `PENDING`.
-- **Pine Editor, OK:** **NOT TESTED**. Compiles? `UNKNOWN`; warnings: `PENDING`; date: `PENDING`.
+- **Bad fixture:** `tests/fixtures/E13_bad.pine` — expected finding line **4**, column **4**.
+- **OK fixture:** `tests/fixtures/E13_ok.pine` — no finding of E13 expected; compiled in the Pine Editor on 2026-11-24.
+- **Pine Editor, bad:** **TESTED**. Compiles? `NO`; first error (verbatim): `Cannot use "plot" in local scope (CE10188)`; editor line: `4` (cursor column 5, counted from 1); problems shown: `1`; date: `2026-11-24`.
+- **Pine Editor, OK:** **TESTED**. Compiles? `YES`; warnings: none shown; date: `2026-11-24`.
 - **Expected checker warnings on OK:** None for E13; other findings must be evaluated separately.
 - **Fixture SHA-256:** bad `0d18de1b75ed09d8ad9c75e08f3fc759328e99a9ffed567a7b63cb0939b391f3`; ok `ee58a9f40a85b691979950c9b9492d9f1d0fade116358b4c59c36e716cfcc1ba` (LF-encoded exact file bytes).
 
@@ -145,9 +145,13 @@ plot(close > open ? close : na, color=color.green)
 
 | Rule | Bad compiles? | Bad: exact first error | OK compiles? | OK warnings | Tested date | Owner approval to promote? |
 | --- | --- | --- | --- | --- | --- | --- |
-| E01 | UNKNOWN | PENDING | UNKNOWN | PENDING | PENDING | NO |
-| E02 | UNKNOWN | PENDING | UNKNOWN | PENDING | PENDING | NO |
-| E13 | UNKNOWN | PENDING | UNKNOWN | PENDING | PENDING | NO |
+| E01 | NO | `The "strategy.entry" function does not have an argument with the name "when" (CE10120)` | YES | None shown | 2026-11-24 | PENDING |
+| E02 | NO | `The "plot" function does not have an argument with the name "transp" (CE10120)` | YES | None shown | 2026-11-24 | PENDING |
+| E13 | NO | `Cannot use "plot" in local scope (CE10188)` | YES | None shown | 2026-11-24 | PENDING |
+
+**Testing conditions (all six results):** tested by the owner on 2026-11-24 in TradingView Web, Pine Script v6, compiled by hand. One Pine Editor script was reused, its contents replaced by each fixture in turn; the pasted text was not hashed, so the SHA-256 values above are those of the repository files. Each bad fixture showed one problem. For E01_ok the console showed "9:37:54 PM Compiled." and "9:37:54 PM Updated on chart."; E02_ok and E13_ok were added to or updated on the chart with no visible errors or warnings. Editor columns are the cursor position counted from 1; the checker counts from 0, so editor columns 39, 31 and 5 are checker columns 38, 30 and 4. The six results are also recorded in `labels/pine_editor.csv` with origin `fixture`.
+
+**Limits of this evidence:** all six scripts declare `//@version=6`; nothing was tested under another version or without a version annotation. E13 was tested only with `plot()` directly in an `if` body. E01 and E02 failed with the same code, CE10120, whose message names the argument. None of the other 19 fixtures and none of the knowledge-base scripts has a Pine Editor result.
 
 When verified: update the `Severity` line of that rule **and** this table. If any proposed OK script does not compile, repair the pair, update the fixture file/hash, and repeat. Never mark it as passed merely because an offline validator accepted it.
 
@@ -764,10 +768,10 @@ Scripts genuinely selected for reuse belong in `kb/scripts/` with owner-approved
 ## Owner checklist before M2 rule implementation
 
 - [ ] Review the six original fixture files and confirm each expresses only its intended rule.
-- [ ] Manually compile each of the three `*_bad.pine` and three `*_ok.pine` files in Pine Editor if legally permitted for the intended evaluation use.
+- [x] Manually compile each of the three `*_bad.pine` and three `*_ok.pine` files in Pine Editor if legally permitted for the intended evaluation use.
 - [ ] Replace all `NOT TESTED`, `UNKNOWN`, and `PENDING` entries with the **actual** observed results and dates.
 - [ ] If a test script needs a correction, edit the matching fixture, update its displayed snippet and SHA-256, and retest.
 - [ ] Approve the exact function coverage and the diagnostic message for E01, E02 and E13.
 - [ ] Change a severity from `warning` to `error` **only** for verified, narrowly supported cases.
 - [ ] Review and approve the examples for use in your repository. Then ask Claude Code to implement E01/E02/E13, one rule at a time, without changing the verified fixtures.
-- [ ] Leave the frozen `eval/golden/` and `labels/pine_editor.csv` untouched. These fixtures are not part of the frozen benchmark.
+- [ ] Leave the frozen `eval/golden/` untouched; these fixtures are not benchmark tasks. Record their Pine Editor results in `labels/pine_editor.csv` with origin `fixture` (BLUEPRINT §13.5).
