@@ -10,6 +10,7 @@
     ],
     "deny": [
       "Read(./.env)",
+      "Read(/eval/golden/test/**)",
       "Edit(/eval/golden/**)",
       "Edit(/eval/golden.lock)",
       "Edit(/labels/pine_editor.csv)",
@@ -19,7 +20,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell",
+        "matcher": "Bash|PowerShell|Read|Grep|Glob",
         "hooks": [
           {
             "type": "command",

@@ -5,7 +5,7 @@
 **Prepared:** 2026-11-11  
 **Owner verification:** Pending
 
-This file defines candidate diagnostics for Pine Script v6. It is not a copy of the official language reference, a compilation certificate, or the reusable script library. The six scripts under `tests/fixtures/` are **original small examples prepared for this project**, not copied from GitHub. They must be reviewed and manually tested by the owner before any rule is promoted to `error`.
+This file defines candidate diagnostics for Pine Script v6. It is not a copy of the official language reference, a compilation certificate, or the reusable script library. The 25 scripts under `tests/fixtures/` (the six M2 fixtures below, then 19 more for E07, E11, E14 and E15) are **original small examples prepared for this project**, not copied from GitHub. They must be reviewed and manually tested by the owner before any rule is promoted to `error`.
 
 ## Mandatory evidence and severity policy
 
@@ -15,7 +15,7 @@ This file defines candidate diagnostics for Pine Script v6. It is not a copy of 
 4. A bad fixture should contain **one intentional instance of the rule under test**. Tests may assert one finding *of that rule* on its recorded line. The matching OK fixture must have **no checker errors**, while independently justified warnings may remain.
 5. An exact compile result applies only to the tested content. If the file changes, re-verify it and update the recorded hash and date. Checking the syntax alone does not verify the trading strategy's logic.
 6. These examples are for **offline checker fixtures**, not for trading, backtesting, profit claims, or ingestion into a production script-reuse catalog. Do not put third-party code into this file or the RAG database without documented reuse rights.
-7. The owner remains responsible for severity promotions, compiler labels, the frozen evaluation set and its locks. The six fixtures in this package are not frozen benchmark tasks.
+7. The owner remains responsible for severity promotions, compiler labels, the frozen evaluation set and its locks. The 25 fixtures are not frozen benchmark tasks.
 8. Do not run live TradingView automation, scraping, or an unofficial compiler API as part of this repository or its CI. Consult applicable platform terms before public deployment or publishing compiler-derived evaluation data.
 
 **Primary language references for research** (links, not copied source):

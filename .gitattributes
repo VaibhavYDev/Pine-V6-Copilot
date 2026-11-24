@@ -3,3 +3,5 @@
 kb/** text eol=lf
 data/signatures.json text eol=lf
 review/** text eol=lf
+# docs/rules.md records the fixture hashes the same way.
+tests/fixtures/*.pine text eol=lf

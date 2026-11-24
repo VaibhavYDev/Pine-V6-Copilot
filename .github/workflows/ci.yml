@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
-      - run: python -m eval.freeze --check
       - run: pytest -q --require-db
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      - run: python -m eval.freeze --check --public

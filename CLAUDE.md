@@ -31,8 +31,8 @@ This repository builds a Pine Script v6 assistant with an offline static checker
 ## 3. File ownership and evaluation integrity
 
 - **Never edit:** `eval/golden/**`, `eval/golden.lock` or `labels/pine_editor.csv`. These are owner-managed ground truth. When the separately approved matching evaluation begins, also protect owner-written `eval/request_cases/**` and `eval/request_cases.lock` with hooks and CI before using them.
-- Never run `python -m eval.freeze` without `--check`. Do not regenerate hashes, labels or test fixtures to make a failing result pass.
-- Read the frozen test split only when the approved evaluation command explicitly specifies `--split test`. Never use held-out tasks, labels or outputs to tune prompts, rules, retrieval or examples.
+- Never run `python -m eval.freeze` without `--check`, or `python -m eval.check_tasks` without `--dev`; the owner runs those. Do not regenerate hashes, labels or test fixtures to make a failing result pass.
+- Read the frozen test split only through the approved evaluation command that explicitly specifies `--split test`; `python -m eval.freeze --check` only hashes it. Never open, search, list or diff `eval/golden/test/` yourself; when a search, diff or log covers `eval/` or the whole repository, limit it to the files you need, such as `*.py`; a `*.toml` filter still reaches the tasks, so name `pyproject.toml` directly. Never use held-out tasks, labels or outputs to tune prompts, rules, retrieval or examples.
 - Never put test answers in `kb/`, prompts, fixtures, few-shot examples or application code. Do not hardcode expected evaluation outputs.
 - Only the owner changes a rule from warning to error. Apply severities from `docs/rules.md`; flag contradictions for review.
 - Pine test examples must come from owner-approved `tests/fixtures/`, `docs/rules.md` or `kb/`. Do not invent unverified Pine functions or signatures.
@@ -105,7 +105,8 @@ After changing `eval/`, `prompts/` or `kb/`, run the configured eval-reviewer ag
 docker compose up -d db
 pytest -q
 ruff check .
-python -m eval.freeze --check
+python -m eval.freeze --check      # fails until the owner freezes the tasks
+python -m eval.check_tasks --dev
 python -m ingest
 python -m eval.run --split dev
 ```
