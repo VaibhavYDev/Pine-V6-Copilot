@@ -207,6 +207,9 @@ def run_repairs(draft: Draft, temperature: float, timeout: float) -> tuple[list[
         if script is not None and declares_v6(script):
             current = Candidate(script, check(script), call.text)
             candidates.append(current)
+            if parse_failed(current.findings):
+                # No rule ran on a script the parser could not read, so its having no errors is not a fix.
+                return candidates, calls, "repair_failed"
     return candidates, calls, "no_errors"
 
 

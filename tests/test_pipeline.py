@@ -45,6 +45,7 @@ def fixture(name: str) -> str:
 DRAFT = fixture("E01_ok")
 REPAIRED = fixture("E15_ok")
 SECOND_REPAIR = fixture("E02_ok")
+WHEN_BODY = fixture("E01_bad").split("\n", 1)[1]
 RSI = RetrievedChunk(
     4,
     "data/signatures.json",
@@ -392,8 +393,47 @@ def test_an_unparseable_repair_never_beats_a_parseable_script(
     scripted_check.update({DRAFT: [SYNTHETIC], REPAIRED: [SYNTHETIC_PARSE_FAILURE]})
     writer.replies.extend([reply(draft_text(DRAFT)), reply(repair_text(REPAIRED))])
     result = answer(QUESTION, retrieve=False)
-    assert (result.repairs, result.stop_reason) == (1, "no_errors")
+    assert (result.repairs, result.stop_reason, len(writer.requests)) == (1, "repair_failed", 2)
     assert (result.code, result.static_check_status) == (DRAFT, "errors")
+
+
+def test_an_unparseable_second_repair_keeps_the_best_readable_script(
+    writer: SimpleNamespace, scripted_check: dict[str, list[Finding]]
+) -> None:
+    scripted_check.update(
+        {DRAFT: [SYNTHETIC, OTHER_SYNTHETIC], REPAIRED: [SYNTHETIC], SECOND_REPAIR: [SYNTHETIC_PARSE_FAILURE]}
+    )
+    writer.replies.extend([reply(draft_text(DRAFT)), reply(repair_text(REPAIRED)), reply(repair_text(SECOND_REPAIR))])
+    result = answer(QUESTION, retrieve=False)
+    assert (result.code, result.fixed, result.static_check_status) == (REPAIRED, ["X02"], "errors")
+    assert (result.repairs, result.stop_reason) == (2, "repair_failed")
+    assert [call.status for call in result.calls] == ["code", "code", "code"]
+    assert (result.draft.code, result.draft.findings) == (DRAFT, [SYNTHETIC, OTHER_SYNTHETIC])
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "stop_reason"),
+    [
+        ([], None, "no_errors"),
+        ([SYNTHETIC], [], "no_errors"),
+        ([SYNTHETIC], [SYNTHETIC], "repair_limit"),
+        ([SYNTHETIC_PARSE_FAILURE], None, "repair_failed"),
+        ([SYNTHETIC], [SYNTHETIC_PARSE_FAILURE], "repair_failed"),
+    ],
+    ids=["fixed at once", "fixed on the second try", "never fixed", "unreadable first", "unreadable second"],
+)
+def test_no_errors_is_reported_exactly_when_the_selected_script_has_none(
+    writer: SimpleNamespace,
+    scripted_check: dict[str, list[Finding]],
+    first: list[Finding],
+    second: list[Finding] | None,
+    stop_reason: str,
+) -> None:
+    scripted_check.update({DRAFT: [SYNTHETIC], REPAIRED: first, SECOND_REPAIR: second})
+    writer.replies.extend([reply(draft_text(DRAFT)), reply(repair_text(REPAIRED)), reply(repair_text(SECOND_REPAIR))])
+    result = answer(QUESTION, retrieve=False)
+    assert result.stop_reason == stop_reason
+    assert (result.stop_reason == "no_errors") == (result.static_check_status != "errors")
 
 
 @pytest.mark.parametrize(
@@ -435,6 +475,44 @@ def test_a_version_change_cannot_hide_a_promoted_error(
     result = answer(QUESTION, retrieve=False)
     assert [(f.rule, f.severity) for f in result.draft.findings] == [("E01", "error")]
     assert (result.code, result.repairs, result.stop_reason, result.fixed) == (DRAFT, 2, "no_errors", ["E01"])
+
+
+@pytest.mark.parametrize(
+    "draft",
+    [
+        WHEN_BODY,
+        "//@version=5\n" + WHEN_BODY,
+        "//@version=5\n//@version=6\n" + WHEN_BODY,
+        "//@version=6.0\n" + WHEN_BODY,
+        "//@version=6\n//@version=6\n" + WHEN_BODY,
+        "// @version = 6\n" + WHEN_BODY,
+        WHEN_BODY + "\n//@version=6",
+    ],
+    ids=["missing", "older", "conflicting", "malformed", "duplicated", "spaced", "late"],
+)
+def test_a_draft_without_a_plain_v6_declaration_is_returned_unrepaired_with_warnings(
+    writer: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, draft: str
+) -> None:
+    monkeypatch.setitem(SEVERITY, "E01", "error")
+    writer.replies.append(reply(draft_text(draft)))
+    result = answer(QUESTION, retrieve=False)
+    assert "E01" in {finding.rule for finding in result.findings}
+    assert (result.code, result.repairs, result.fixed, result.static_check_status) == (draft, 0, [], "warnings")
+    assert len(writer.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    ["", "//@version=5\n", "//@version=5\n//@version=6\n", "//@version=6.0\n"],
+    ids=["missing", "older", "conflicting", "malformed"],
+)
+def test_a_clean_draft_without_a_v6_declaration_is_not_reported_as_passed(
+    writer: SimpleNamespace, declaration: str
+) -> None:
+    writer.replies.append(reply(draft_text(declaration + DRAFT.split("\n", 1)[1])))
+    result = answer(QUESTION, retrieve=False)
+    assert [finding.rule for finding in result.findings] == ["E14"]
+    assert (result.repairs, result.stop_reason, result.static_check_status) == (0, "no_errors", "warnings")
 
 
 @pytest.mark.parametrize(
