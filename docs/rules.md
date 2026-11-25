@@ -3,7 +3,7 @@
 **Specification:** `BLUEPRINT.md` v1.1, sections 9.1–9.7  
 **Document status:** Draft rule catalog and proposed test inputs. Pine Editor results are recorded only for the six M2 fixtures (2026-11-24); no other rule or fixture has a Pine Editor result.\
 **Prepared:** 2026-11-11  
-**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24). E01 promoted to `error` on 2026-11-25; E02 and E13 promotion pending. All other rules pending.
+**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24). E01 promoted to `error` on 2026-11-25 and E02 on 2026-11-25; E13 promotion pending. All other rules pending.
 
 This file defines candidate diagnostics for Pine Script v6. It is not a copy of the official language reference, a compilation certificate, or the reusable script library. The 25 scripts under `tests/fixtures/` (the six M2 fixtures below, then 19 more for E07, E11, E14 and E15) are **original small examples prepared for this project**, not copied from GitHub. They must be reviewed and manually tested by the owner before any rule is promoted to `error`.
 
@@ -71,10 +71,10 @@ if longSignal
 
 ## E02 — Removed `transp` argument on plotting/visual functions
 
-- **Severity:** warning
-- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
-- **Flags:** A named `transp` argument on an applicable v6 visual function.
-- **Does not flag:** `transp` as a local variable or in a string; custom functions with that parameter; `color.new` transparency settings.
+- **Severity:** error
+- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. The owner approved this coverage and message and promoted the rule to `error` on 2026-11-25.
+- **Flags:** A named `transp` argument passed to the built-in `plot()`, the only function covered. Policy item 9 limits where it is an `error`.
+- **Does not flag:** `transp` as a local variable or in a string; custom functions with that parameter, including a script-defined `plot`; `color.new` transparency settings.
 - **Why:** Pine v6 removed the standalone `transp` parameter; transparency is supplied in the color.
 - **Message (template):** `transp` is not supported by {function}() in Pine v6. Use `color.new()` when appropriate.
 - **Reference:** https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/
@@ -148,7 +148,7 @@ plot(close > open ? close : na, color=color.green)
 | Rule | Bad compiles? | Bad: exact first error | OK compiles? | OK warnings | Tested date | Owner approval to promote? |
 | --- | --- | --- | --- | --- | --- | --- |
 | E01 | NO | `The "strategy.entry" function does not have an argument with the name "when" (CE10120)` | YES | None shown | 2026-11-24 | YES (2026-11-25) |
-| E02 | NO | `The "plot" function does not have an argument with the name "transp" (CE10120)` | YES | None shown | 2026-11-24 | PENDING |
+| E02 | NO | `The "plot" function does not have an argument with the name "transp" (CE10120)` | YES | None shown | 2026-11-24 | YES (2026-11-25) |
 | E13 | NO | `Cannot use "plot" in local scope (CE10188)` | YES | None shown | 2026-11-24 | PENDING |
 
 **Testing conditions (all six results):** tested by the owner on 2026-11-24 in TradingView Web, Pine Script v6, compiled by hand. One Pine Editor script was reused, its contents replaced by each fixture in turn; the pasted text was not hashed, so the SHA-256 values above are those of the repository files. Each bad fixture showed one problem. For E01_ok the console showed "9:37:54 PM Compiled." and "9:37:54 PM Updated on chart."; E02_ok and E13_ok were added to or updated on the chart with no visible errors or warnings. Editor columns are the cursor position counted from 1; the checker counts from 0, so editor columns 39, 31 and 5 are checker columns 38, 30 and 4. The six results are also recorded in `labels/pine_editor.csv` with origin `fixture`.

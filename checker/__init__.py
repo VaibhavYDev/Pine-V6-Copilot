@@ -168,7 +168,7 @@ def call_name(call: pine.Call) -> str | None:
 # Coverage and severities follow docs/rules.md: each rule covers only the case its fixtures show. SEVERITY is the
 # documented severity of each rule with Pine Editor results; a rule uses it only for the case those results cover,
 # and check() keeps it to scripts that declares_v6() accepts. Every other finding is a warning.
-SEVERITY = {"E01": "error", "E02": "warning", "E13": "warning"}
+SEVERITY = {"E01": "error", "E02": "error", "E13": "warning"}
 WHEN_CALLS = {"strategy.entry"}
 TRANSP_CALLS = {"plot"}
 GLOBAL_ONLY_CALLS = {"plot"}

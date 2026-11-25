@@ -352,6 +352,18 @@ def test_a_confirmed_e01_error_is_repaired_once(writer: SimpleNamespace) -> None
     assert (result.draft.code, len(writer.requests)) == (bad, 2)
 
 
+@pytest.mark.parametrize(("rule", "line", "col"), [("E02", 3, 30)])
+def test_the_other_confirmed_rules_are_repaired_once(writer: SimpleNamespace, rule: str, line: int, col: int) -> None:
+    bad, repaired = fixture(f"{rule}_bad"), fixture(f"{rule}_ok")
+    writer.replies.extend([reply(draft_text(bad)), reply(repair_text(repaired))])
+    result = answer(QUESTION, retrieve=False)
+    assert [(f.rule, f.severity, f.line, f.col) for f in result.draft.findings] == [(rule, "error", line, col)]
+    assert f"line {line}, col {col} [{rule}]" in writer.requests[1].messages[3]["content"]
+    assert (result.code, result.findings, result.fixed, result.repairs) == (repaired, [], [rule], 1)
+    assert (result.stop_reason, result.static_check_status) == ("no_errors", "passed")
+    assert (result.draft.code, len(writer.requests)) == (bad, 2)
+
+
 def test_a_repair_request_is_the_original_request_the_latest_script_and_its_error_lines(
     writer: SimpleNamespace, scripted_check: dict[str, list[Finding]]
 ) -> None:
