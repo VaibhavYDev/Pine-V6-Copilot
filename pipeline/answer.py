@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from checker import Finding, check
+from checker import Finding, check, declares_v6
 from config import writer_model
 from llm import client
 from retrieval import RetrievedChunk, search
@@ -202,8 +202,9 @@ def run_repairs(draft: Draft, temperature: float, timeout: float) -> tuple[list[
         calls.append(call)
         if call.status == "failed":
             return candidates, calls, "repair_failed"
-        # A reply without a usable script still used up an attempt; the previous script stays current.
-        if script is not None:
+        # A reply without a usable script still used up an attempt; the previous script stays current. A script
+        # that declares_v6() rejects is not usable either: the checker gives it no errors, so it would look fixed.
+        if script is not None and declares_v6(script):
             current = Candidate(script, check(script), call.text)
             candidates.append(current)
     return candidates, calls, "no_errors"

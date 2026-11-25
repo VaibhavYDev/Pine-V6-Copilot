@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import psycopg
 import pytest
 
-from checker import Finding
+from checker import SEVERITY, Finding
 from llm.client import ModelCallError, Reply
 from pipeline.answer import (
     APP_TEMPERATURE,
@@ -394,6 +394,47 @@ def test_an_unparseable_repair_never_beats_a_parseable_script(
     result = answer(QUESTION, retrieve=False)
     assert (result.repairs, result.stop_reason) == (1, "no_errors")
     assert (result.code, result.static_check_status) == (DRAFT, "errors")
+
+
+@pytest.mark.parametrize(
+    "header",
+    ["", "//@version=5\n", "//@version=5\n//@version=6\n", "//@version=6\n//@version=6\n", "// @version = 6\n"],
+    ids=["removed", "downgraded", "conflicting", "duplicated", "spaced"],
+)
+def test_a_repair_that_leaves_the_plain_v6_declaration_is_not_used(
+    writer: SimpleNamespace, scripted_check: dict[str, list[Finding]], header: str
+) -> None:
+    changed = header + REPAIRED.split("\n", 1)[1]
+    scripted_check.update({DRAFT: [SYNTHETIC], changed: []})
+    writer.replies.extend([reply(draft_text(DRAFT)), reply(repair_text(changed)), reply(repair_text(changed))])
+    result = answer(QUESTION, retrieve=False)
+    assert (result.code, result.findings, result.fixed) == (DRAFT, [SYNTHETIC], [])
+    assert (result.repairs, result.stop_reason, result.static_check_status) == (2, "repair_limit", "errors")
+    assert len(writer.requests) == 3
+
+
+def test_a_version_change_never_outranks_a_v6_repair(
+    writer: SimpleNamespace, scripted_check: dict[str, list[Finding]]
+) -> None:
+    downgraded = "//@version=5\n" + REPAIRED.split("\n", 1)[1]
+    scripted_check.update({DRAFT: [SYNTHETIC, OTHER_SYNTHETIC], downgraded: [], SECOND_REPAIR: [SYNTHETIC]})
+    first = reply(draft_text(DRAFT))
+    writer.replies.extend([first, reply(repair_text(downgraded)), reply(repair_text(SECOND_REPAIR))])
+    result = answer(QUESTION, retrieve=False)
+    assert writer.requests[2].messages[2] == {"role": "assistant", "content": first.text}
+    assert (result.code, result.fixed, result.stop_reason) == (SECOND_REPAIR, ["X02"], "repair_limit")
+
+
+def test_a_version_change_cannot_hide_a_promoted_error(
+    writer: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(SEVERITY, "E01", "error")
+    bad = fixture("E01_bad")
+    downgraded = bad.replace("//@version=6", "//@version=5")
+    writer.replies.extend([reply(draft_text(bad)), reply(repair_text(downgraded)), reply(repair_text(DRAFT))])
+    result = answer(QUESTION, retrieve=False)
+    assert [(f.rule, f.severity) for f in result.draft.findings] == [("E01", "error")]
+    assert (result.code, result.repairs, result.stop_reason, result.fixed) == (DRAFT, 2, "no_errors", ["E01"])
 
 
 @pytest.mark.parametrize(

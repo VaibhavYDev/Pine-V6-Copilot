@@ -17,6 +17,7 @@ This file defines candidate diagnostics for Pine Script v6. It is not a copy of 
 6. These examples are for **offline checker fixtures**, not for trading, backtesting, profit claims, or ingestion into a production script-reuse catalog. Do not put third-party code into this file or the RAG database without documented reuse rights.
 7. The owner remains responsible for severity promotions, compiler labels, the frozen evaluation set and its locks. The 25 fixtures are not frozen benchmark tasks.
 8. Do not run live TradingView automation, scraping, or an unofficial compiler API as part of this repository or its CI. Consult applicable platform terms before public deployment or publishing compiler-derived evaluation data.
+9. **Errors need a plain v6 declaration.** A rule reports `error` only in a script whose one version annotation is a `//@version=6` line, written exactly so, with nothing but blank lines and comments above it; every script with Pine Editor results has that form. In any other script (another version, no annotation, or a malformed, spaced, repeated, conflicting or late annotation, or one only inside a string) all findings are warnings, since the compiler may read it as another version. The answer pipeline does not use a repaired script that leaves that form. `E00` and `E14` are always warnings.
 
 **Primary language references for research** (links, not copied source):
 
@@ -108,12 +109,13 @@ plot(close, color=color.new(color.blue, 50))
 
 - **Severity:** warning
 - **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
-- **Flags:** A restricted visual function call inside an `if`, `for`, `while`, `switch` or function local block.
-- **Does not flag:** The same call at global scope with a conditional plotted series/color; drawings that are valid in local scope.
+- **Flags:** A `plot()` call anywhere inside an `if` statement: its body, its `else` branches, blocks nested in them, and its condition. A `for`, `while`, `switch` or function body without an enclosing `if`, and the other plot-style functions, are not covered yet.
+- **Does not flag:** The same call at global scope with a conditional plotted series/color; drawings that are valid in local scope; a function the script defines itself named `plot`; calls through a namespace or variable, such as `obj.plot()`.
 - **Why:** Plot-style visuals are restricted to global scope in Pine.
 - **Message (template):** {function}() cannot be called in a local scope. Move it to global scope and make its series or color conditional.
 - **Reference:** https://www.tradingview.com/pine-script-docs/faq/techniques/
 - **Initial function coverage to verify:** `plot` inside `if` in this pair; other function/scope combinations require separate verification.
+- **Error eligibility:** only a `plot()` statement directly in the body of a top-level `if`, the case the Pine Editor results cover. Every other E13 finding stays a warning even if E13 is promoted: an `else` branch, a nested block, an `if` inside a function or loop, an assignment such as `p = plot(close)`, or a call in the `if` condition.
 - **Bad fixture:** `tests/fixtures/E13_bad.pine` — expected finding line **4**, column **4**.
 - **OK fixture:** `tests/fixtures/E13_ok.pine` — no finding of E13 expected; compiled in the Pine Editor on 2026-11-24.
 - **Pine Editor, bad:** **TESTED**. Compiles? `NO`; first error (verbatim): `Cannot use "plot" in local scope (CE10188)`; editor line: `4` (cursor column 5, counted from 1); problems shown: `1`; date: `2026-11-24`.

@@ -1,6 +1,6 @@
 import re
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from pynescript import ast as pine
 
@@ -39,6 +39,10 @@ def check(source: str) -> list[Finding]:
     annotations = [note for note in tree.annotations if not VERSION_COMMENT.fullmatch(note)]
     tree.annotations = annotations + version_comments(source)
     findings = [finding for rule in RULES for finding in rule(tree)]
+    if not declares_v6(source):
+        # Every Pine Editor result behind an error comes from a script declared this way. Any other script may be
+        # read as another version, so its findings stay warnings.
+        findings = [replace(finding, severity="warning") for finding in findings]
     return sorted(findings, key=lambda f: (f.line, f.col, f.rule))
 
 
@@ -133,6 +137,21 @@ def version_comments(source: str) -> list[str]:
     return comments
 
 
+def declares_v6(source: str) -> bool:
+    """Whether the only version annotation is a `//@version=6` line, written exactly so, with nothing but blank
+    lines and comments above it: the form of every script that has Pine Editor results.
+
+    A missing, malformed, spaced, repeated, conflicting or late annotation, or one only inside a string, might be
+    read as another version.
+    """
+    text = source.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    if version_comments(text) != ["//@version=6"] or "//@version=6" not in lines:
+        return False
+    above = lines[: lines.index("//@version=6")]
+    return all(not line.strip() or line.lstrip().startswith("//") for line in above)
+
+
 def call_name(call: pine.Call) -> str | None:
     """'ta.sma' for ta.sma(...), 'plot' for plot(...), None when the callee isn't a plain name."""
     parts = []
@@ -146,8 +165,10 @@ def call_name(call: pine.Call) -> str | None:
     return ".".join(reversed(parts))
 
 
-# Coverage and severities follow docs/rules.md: each rule covers only the case its fixtures show and
-# stays a warning until the owner records Pine Editor results.
+# Coverage and severities follow docs/rules.md: each rule covers only the case its fixtures show. SEVERITY is the
+# documented severity of each rule with Pine Editor results; a rule uses it only for the case those results cover,
+# and check() keeps it to scripts that declares_v6() accepts. Every other finding is a warning.
+SEVERITY = {"E01": "warning", "E02": "warning", "E13": "warning"}
 WHEN_CALLS = {"strategy.entry"}
 TRANSP_CALLS = {"plot"}
 GLOBAL_ONLY_CALLS = {"plot"}
@@ -163,10 +184,16 @@ LEGACY_REPLACEMENTS = {
 }
 
 
+def defined_functions(tree: pine.AST) -> set[str]:
+    """Functions the script defines itself; a call to one of them is not a call to the built-in of that name."""
+    return {node.name for node in pine.walk(tree) if isinstance(node, pine.FunctionDef)}
+
+
 def named_args(tree: pine.AST, functions: set[str], name: str) -> Iterator[tuple[str, pine.Arg]]:
+    defined = defined_functions(tree)
     for node in pine.walk(tree):
         function = call_name(node) if isinstance(node, pine.Call) else None
-        if function in functions:
+        if function in functions and function not in defined:
             for arg in node.args:
                 if arg.name == name:
                     yield function, arg
@@ -175,24 +202,36 @@ def named_args(tree: pine.AST, functions: set[str], name: str) -> Iterator[tuple
 def removed_when_param(tree: pine.AST) -> Iterator[Finding]:
     for function, arg in named_args(tree, WHEN_CALLS, "when"):
         message = f"`when` is not supported by {function}() in Pine v6. Guard the call with `if`."
-        yield Finding("E01", "warning", arg.lineno, arg.col_offset, message)
+        yield Finding("E01", SEVERITY["E01"], arg.lineno, arg.col_offset, message)
 
 
 def removed_transp_param(tree: pine.AST) -> Iterator[Finding]:
     for function, arg in named_args(tree, TRANSP_CALLS, "transp"):
         message = f"`transp` is not supported by {function}() in Pine v6. Use `color.new()` when appropriate."
-        yield Finding("E02", "warning", arg.lineno, arg.col_offset, message)
+        yield Finding("E02", SEVERITY["E02"], arg.lineno, arg.col_offset, message)
 
 
 def plot_in_local_block(tree: pine.AST) -> Iterator[Finding]:
+    defined = defined_functions(tree)
+    # The Pine Editor results cover a plot() statement directly in the body of a top-level if. Only that case may
+    # take E13's documented severity; an else branch, a nested block or the condition stays a warning.
+    top_ifs = [node.value for node in tree.body if isinstance(node, pine.Expr) and isinstance(node.value, pine.If)]
+    tested = {
+        id(statement.value)
+        for top_if in top_ifs
+        for statement in top_if.body
+        if isinstance(statement, pine.Expr)
+    }
+
     def visit(node: pine.AST, inside_block: bool) -> Iterator[Finding]:
         function = call_name(node) if isinstance(node, pine.Call) else None
-        if inside_block and function in GLOBAL_ONLY_CALLS:
+        if inside_block and function in GLOBAL_ONLY_CALLS and function not in defined:
             message = (
                 f"{function}() cannot be called in a local scope. "
                 "Move it to global scope and make its series or color conditional."
             )
-            yield Finding("E13", "warning", node.lineno, node.col_offset, message)
+            severity = SEVERITY["E13"] if id(node) in tested else "warning"
+            yield Finding("E13", severity, node.lineno, node.col_offset, message)
         inside_block = inside_block or isinstance(node, LOCAL_BLOCKS)
         for child in pine.iter_child_nodes(node):
             yield from visit(child, inside_block)
@@ -217,7 +256,7 @@ def duplicate_named_args(tree: pine.AST) -> Iterator[Finding]:
 
 def legacy_calls(tree: pine.AST) -> Iterator[tuple[str, pine.Call]]:
     """Calls to built-ins that Pine v6 no longer has, skipping functions the script defines itself."""
-    defined = {node.name for node in pine.walk(tree) if isinstance(node, pine.FunctionDef)}
+    defined = defined_functions(tree)
     for node in pine.walk(tree):
         function = call_name(node) if isinstance(node, pine.Call) else None
         if function in LEGACY_REPLACEMENTS and function not in defined:
