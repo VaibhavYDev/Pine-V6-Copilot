@@ -352,7 +352,7 @@ def test_a_confirmed_e01_error_is_repaired_once(writer: SimpleNamespace) -> None
     assert (result.draft.code, len(writer.requests)) == (bad, 2)
 
 
-@pytest.mark.parametrize(("rule", "line", "col"), [("E02", 3, 30)])
+@pytest.mark.parametrize(("rule", "line", "col"), [("E02", 3, 30), ("E13", 4, 4)])
 def test_the_other_confirmed_rules_are_repaired_once(writer: SimpleNamespace, rule: str, line: int, col: int) -> None:
     bad, repaired = fixture(f"{rule}_bad"), fixture(f"{rule}_ok")
     writer.replies.extend([reply(draft_text(bad)), reply(repair_text(repaired))])
@@ -362,6 +362,27 @@ def test_the_other_confirmed_rules_are_repaired_once(writer: SimpleNamespace, ru
     assert (result.code, result.findings, result.fixed, result.repairs) == (repaired, [], [rule], 1)
     assert (result.stop_reason, result.static_check_status) == ("no_errors", "passed")
     assert (result.draft.code, len(writer.requests)) == (bad, 2)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "if close > open\n    x = 1\nelse\n    plot(close)",
+        "if close > open\n    if high > low\n        plot(close)",
+        "if close > open\n    for i = 0 to 1\n        plot(close)",
+        "f() =>\n    if close > open\n        plot(close)\nf()",
+        "for i = 0 to 1\n    if close > open\n        plot(close)",
+        "if close > open\n    p = plot(close)",
+        "if na(plot(close))\n    x = 1",
+    ],
+    ids=["else", "nested if", "loop in if", "if in function", "if in loop", "assigned", "condition"],
+)
+def test_e13_warnings_outside_the_tested_if_body_never_trigger_a_repair(writer: SimpleNamespace, body: str) -> None:
+    writer.replies.append(reply(draft_text('//@version=6\nindicator("T", overlay=true)\n' + body)))
+    result = answer(QUESTION, retrieve=False)
+    assert {(f.rule, f.severity) for f in result.findings} == {("E13", "warning")}
+    assert (result.repairs, result.stop_reason, result.static_check_status) == (0, "no_errors", "warnings")
+    assert len(writer.requests) == 1
 
 
 def test_a_repair_request_is_the_original_request_the_latest_script_and_its_error_lines(

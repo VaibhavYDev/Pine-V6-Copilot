@@ -3,7 +3,7 @@
 **Specification:** `BLUEPRINT.md` v1.1, sections 9.1–9.7  
 **Document status:** Draft rule catalog and proposed test inputs. Pine Editor results are recorded only for the six M2 fixtures (2026-11-24); no other rule or fixture has a Pine Editor result.\
 **Prepared:** 2026-11-11  
-**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24). E01 promoted to `error` on 2026-11-25 and E02 on 2026-11-25; E13 promotion pending. All other rules pending.
+**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24). E01 promoted to `error` on 2026-11-25, E02 on 2026-11-25 and E13 on 2026-11-25. All other rules pending.
 
 This file defines candidate diagnostics for Pine Script v6. It is not a copy of the official language reference, a compilation certificate, or the reusable script library. The 25 scripts under `tests/fixtures/` (the six M2 fixtures below, then 19 more for E07, E11, E14 and E15) are **original small examples prepared for this project**, not copied from GitHub. They must be reviewed and manually tested by the owner before any rule is promoted to `error`.
 
@@ -107,15 +107,15 @@ plot(close, color=color.new(color.blue, 50))
 
 ## E13 — Plot-like calls inside a local scope
 
-- **Severity:** warning
-- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
+- **Severity:** error
+- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. The owner approved this coverage and message and promoted the rule to `error` on 2026-11-25.
 - **Flags:** A `plot()` call anywhere inside an `if` statement: its body, its `else` branches, blocks nested in them, and its condition. A `for`, `while`, `switch` or function body without an enclosing `if`, and the other plot-style functions, are not covered yet.
 - **Does not flag:** The same call at global scope with a conditional plotted series/color; drawings that are valid in local scope; a function the script defines itself named `plot`; calls through a namespace or variable, such as `obj.plot()`.
 - **Why:** Plot-style visuals are restricted to global scope in Pine.
 - **Message (template):** {function}() cannot be called in a local scope. Move it to global scope and make its series or color conditional.
 - **Reference:** https://www.tradingview.com/pine-script-docs/faq/techniques/
 - **Initial function coverage to verify:** `plot` inside `if` in this pair; other function/scope combinations require separate verification.
-- **Error eligibility:** only a `plot()` statement directly in the body of a top-level `if`, the case the Pine Editor results cover. Every other E13 finding stays a warning even if E13 is promoted: an `else` branch, a nested block, an `if` inside a function or loop, an assignment such as `p = plot(close)`, or a call in the `if` condition.
+- **Error eligibility:** only a `plot()` statement directly in the body of a top-level `if`, the case the Pine Editor results cover, in a script that policy item 9 accepts. Every other E13 finding stays a warning: an `else` branch, a nested block, an `if` inside a function or loop, an assignment such as `p = plot(close)`, or a call in the `if` condition.
 - **Bad fixture:** `tests/fixtures/E13_bad.pine` — expected finding line **4**, column **4**.
 - **OK fixture:** `tests/fixtures/E13_ok.pine` — no finding of E13 expected; compiled in the Pine Editor on 2026-11-24.
 - **Pine Editor, bad:** **TESTED**. Compiles? `NO`; first error (verbatim): `Cannot use "plot" in local scope (CE10188)`; editor line: `4` (cursor column 5, counted from 1); problems shown: `1`; date: `2026-11-24`.
@@ -149,7 +149,7 @@ plot(close > open ? close : na, color=color.green)
 | --- | --- | --- | --- | --- | --- | --- |
 | E01 | NO | `The "strategy.entry" function does not have an argument with the name "when" (CE10120)` | YES | None shown | 2026-11-24 | YES (2026-11-25) |
 | E02 | NO | `The "plot" function does not have an argument with the name "transp" (CE10120)` | YES | None shown | 2026-11-24 | YES (2026-11-25) |
-| E13 | NO | `Cannot use "plot" in local scope (CE10188)` | YES | None shown | 2026-11-24 | PENDING |
+| E13 | NO | `Cannot use "plot" in local scope (CE10188)` | YES | None shown | 2026-11-24 | YES (2026-11-25) |
 
 **Testing conditions (all six results):** tested by the owner on 2026-11-24 in TradingView Web, Pine Script v6, compiled by hand. One Pine Editor script was reused, its contents replaced by each fixture in turn; the pasted text was not hashed, so the SHA-256 values above are those of the repository files. Each bad fixture showed one problem. For E01_ok the console showed "9:37:54 PM Compiled." and "9:37:54 PM Updated on chart."; E02_ok and E13_ok were added to or updated on the chart with no visible errors or warnings. Editor columns are the cursor position counted from 1; the checker counts from 0, so editor columns 39, 31 and 5 are checker columns 38, 30 and 4. The six results are also recorded in `labels/pine_editor.csv` with origin `fixture`.
 
