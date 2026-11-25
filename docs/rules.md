@@ -3,7 +3,7 @@
 **Specification:** `BLUEPRINT.md` v1.1, sections 9.1–9.7  
 **Document status:** Draft rule catalog and proposed test inputs. Pine Editor results are recorded only for the six M2 fixtures (2026-11-24); no other rule or fixture has a Pine Editor result.\
 **Prepared:** 2026-11-11  
-**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24); promotion pending. All other rules pending.
+**Owner verification:** Pine Editor results recorded for the E01, E02 and E13 fixtures (2026-11-24). E01 promoted to `error` on 2026-11-25; E02 and E13 promotion pending. All other rules pending.
 
 This file defines candidate diagnostics for Pine Script v6. It is not a copy of the official language reference, a compilation certificate, or the reusable script library. The 25 scripts under `tests/fixtures/` (the six M2 fixtures below, then 19 more for E07, E11, E14 and E15) are **original small examples prepared for this project**, not copied from GitHub. They must be reviewed and manually tested by the owner before any rule is promoted to `error`.
 
@@ -32,9 +32,9 @@ Each pair below is an original fixture; its code blocks are identical to the fil
 
 ## E01 — Removed `when` argument on strategy orders
 
-- **Severity:** warning
-- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. Severity stays `warning` until the owner approves promotion.
-- **Flags:** A named `when = ...` argument passed to one of the documented applicable `strategy.*` order functions.
+- **Severity:** error
+- **Evidence status:** Documentation supports the candidate rule. Pine Editor results recorded 2026-11-24: the bad fixture fails on the line the checker reports, and the OK fixture compiles. The owner approved this coverage and message and promoted the rule to `error` on 2026-11-25.
+- **Flags:** A named `when = ...` argument passed to `strategy.entry()`, the only function covered. Policy item 9 limits where it is an `error`.
 - **Does not flag:** `when` on an unrelated function, a user-defined function, a string/comment, or a positional argument.
 - **Why:** Pine v6 removed `when` on applicable strategy order functions; use `if` to guard the order.
 - **Message (template):** `when` is not supported by {function}() in Pine v6. Guard the call with `if`.
@@ -147,7 +147,7 @@ plot(close > open ? close : na, color=color.green)
 
 | Rule | Bad compiles? | Bad: exact first error | OK compiles? | OK warnings | Tested date | Owner approval to promote? |
 | --- | --- | --- | --- | --- | --- | --- |
-| E01 | NO | `The "strategy.entry" function does not have an argument with the name "when" (CE10120)` | YES | None shown | 2026-11-24 | PENDING |
+| E01 | NO | `The "strategy.entry" function does not have an argument with the name "when" (CE10120)` | YES | None shown | 2026-11-24 | YES (2026-11-25) |
 | E02 | NO | `The "plot" function does not have an argument with the name "transp" (CE10120)` | YES | None shown | 2026-11-24 | PENDING |
 | E13 | NO | `Cannot use "plot" in local scope (CE10188)` | YES | None shown | 2026-11-24 | PENDING |
 

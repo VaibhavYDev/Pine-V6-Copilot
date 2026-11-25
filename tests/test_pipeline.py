@@ -310,7 +310,11 @@ def test_missing_writer_settings_fail_before_retrieval(
     assert (searches, writer.requests) == ([], [])
 
 
-@pytest.mark.parametrize("path", sorted(FIXTURES.glob("*_bad*.pine")), ids=lambda path: path.stem)
+@pytest.mark.parametrize(
+    "path",
+    [path for path in sorted(FIXTURES.glob("*_bad*.pine")) if SEVERITY.get(path.stem[:3]) != "error"],
+    ids=lambda path: path.stem,
+)
 def test_real_checker_warnings_never_trigger_a_repair(writer: SimpleNamespace, path: Path) -> None:
     writer.replies.append(reply(draft_text(path.read_text(encoding="utf-8").rstrip("\n"))))
     result = answer(QUESTION, retrieve=False)
@@ -335,6 +339,17 @@ def test_a_synthetic_error_is_repaired_once(writer: SimpleNamespace, scripted_ch
     assert (result.code, result.findings, result.repairs, result.fixed) == (REPAIRED, [], 1, ["X01"])
     assert (result.stop_reason, result.static_check_status) == ("no_errors", "passed")
     assert (result.draft.code, result.draft.findings) == (DRAFT, [SYNTHETIC])
+
+
+def test_a_confirmed_e01_error_is_repaired_once(writer: SimpleNamespace) -> None:
+    bad = fixture("E01_bad")
+    writer.replies.extend([reply(draft_text(bad)), reply(repair_text(DRAFT))])
+    result = answer(QUESTION, retrieve=False)
+    assert [(f.rule, f.severity, f.line, f.col) for f in result.draft.findings] == [("E01", "error", 4, 38)]
+    assert "line 4, col 38 [E01]" in writer.requests[1].messages[3]["content"]
+    assert (result.code, result.findings, result.fixed, result.repairs) == (DRAFT, [], ["E01"], 1)
+    assert (result.stop_reason, result.static_check_status) == ("no_errors", "passed")
+    assert (result.draft.code, len(writer.requests)) == (bad, 2)
 
 
 def test_a_repair_request_is_the_original_request_the_latest_script_and_its_error_lines(
@@ -610,7 +625,7 @@ def test_logs_hold_counts_but_no_request_reference_or_script(
     writer: SimpleNamespace, caplog: pytest.LogCaptureFixture
 ) -> None:
     caplog.set_level(logging.INFO, logger="pipeline.answer")
-    writer.replies.append(reply(draft_text(fixture("E01_bad"))))
+    writer.replies.append(reply(draft_text(fixture("E15_bad_order"))))
     answer(QUESTION, code=fixture("E07_bad"))
     assert "repairs=0" in caplog.text
     for private in (QUESTION, "strategy.entry", "Test note", "color.new", "ta.rsi"):

@@ -126,7 +126,7 @@ def test_check_works_without_model_database_or_env_settings(monkeypatch: pytest.
         monkeypatch.delenv(item.name.upper(), raising=False)
     response = client.post("/check", json={"code": fixture("E01_bad")})
     assert response.status_code == 200
-    assert response.json()["warnings"] == 1
+    assert response.json()["errors"] == 1
 
 
 def test_api_imports_no_config_model_or_database_code() -> None:
