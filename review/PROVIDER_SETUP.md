@@ -26,6 +26,19 @@ This guide is for the project owner. No provider API call has been made while pr
 - For a **one-call writer probe** use the review helper after explicitly choosing and configuring a permitted model. It prints metadata, not keys or the raw reply.
 - Do not open a public `/ask` endpoint until M8's atomic reservation, rate limiting, request caps, retention notices, and the isolated parser timeout are actually implemented and tested.
 
+## Live probe result
+
+Reported by the owner, from one run of `review/one_live_finish_reason.py` on 2026-11-25. No key, prompt or reply is recorded.
+
+| Provider | Base URL | Model | `finish_reason` | Input / output tokens | Provider requests | Latency |
+| --- | --- | --- | --- | --- | --- | --- |
+| Groq | https://api.groq.com/openai/v1 | `openai/gpt-oss-120b` | `stop` | 78 / 50 | 1 | 1,266 ms |
+
+- **Connectivity, confirmed for this request:** the key was accepted and the model was available to its project.
+- **Model completion, confirmed for this request:** one short reply ended with `stop`.
+- **Generation and repair pipeline:** run live once each with this model on 2026-11-26. The generated indicator was checker-clean and compiled in the Pine Editor, and the controlled repair of a seeded E01 error returned a script that compiles; see [smoke/README.md](smoke/README.md). One run each is not a measure of accuracy.
+- **Not verified live:** a reply near the 1,500-token limit, the embeddings, retrieval and the judge.
+
 ## Sources for current controls (review at time of setup)
 
 - Groq spend limits: https://console.groq.com/docs/spend-limits

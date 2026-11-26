@@ -1,0 +1,14 @@
+//@version=6
+indicator("Midpoint Trend", overlay=true)
+
+// current bar midpoint
+midpoint = (high + low) / 2
+
+// previous bar midpoint (use 0 if not available)
+prevMidpoint = nz(midpoint[1])
+
+// colour based on direction
+midColor = midpoint > prevMidpoint ? color.new(color.green, 0) : color.new(color.red, 0)
+
+// plot the midpoint line
+plot(midpoint, title="Midpoint", color=midColor, linewidth=2)
