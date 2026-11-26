@@ -2,9 +2,9 @@
 
 ## Status and permission
 
-This is an **original AI-drafted starter corpus prepared for owner review**. Nothing has been compiled or checked in TradingView's Pine Editor, and no script is labelled compiler-verified. No outside GitHub scripts or TradingView documentation passages were copied. Do not represent this as manually authored by the owner unless reviewed and edited accordingly.
+This is an **original AI-drafted starter corpus prepared for owner review**. On 2026-11-26 the owner compiled all ten scripts, unchanged, in TradingView's Pine Editor; `review/script_verification.csv` records each result against the script's SHA-256. No script is approved yet, and the notes and signatures have not been reviewed. No outside GitHub scripts or TradingView documentation passages were copied. Do not represent this as manually authored by the owner unless reviewed and edited accordingly.
 
-**Hardening pass, 2026-11-13.** Claude Code corrected seven signature entries and revised scripts 02, 06, 07, 08, 09 and 10; both are listed below. The notes' content was not changed. Every script is still `NOT_TESTED` and `NOT_APPROVED`.
+**Hardening pass, 2026-11-13.** Claude Code corrected seven signature entries and revised scripts 02, 06, 07, 08, 09 and 10; both are listed below. The notes' content was not changed. Every script was still `NOT_TESTED` and `NOT_APPROVED` after that pass.
 
 The notes are paraphrased explanations of general Pine v6 behavior. The signature records are **partial references**, not a complete copy of the function reference. `complete_namespaces` is intentionally empty. Only `ta.rsi` is marked `params_complete=true` because its two-parameter signature is explicitly provided in the project blueprint; all other entries are conservative. Validate return types, overloads, argument qualifiers, and named parameter spelling against current references before enabling E12 error findings.
 
@@ -17,7 +17,12 @@ Expected paths: `kb/notes/*.md`, `kb/scripts/*.pine`, `data/signatures.json`. Th
 ## Mandatory approval sequence
 
 1. Read the notes and scripts; correct any incorrect claims or trading assumptions.
-2. Record each Pine Editor result in `review/script_verification.csv`: `verification_status`, `test_date`, `symbol`, `timeframe`, the exact `compiler_message` and `reviewer_notes` (quote a field that contains a comma). A result applies only to the `sha256` in its row: after any edit, record the new hash and set the row back to `NOT_TESTED`. `pytest tests/test_knowledge_base.py` fails when a recorded hash no longer matches its file. Do not mark a script verified without that evidence.
+2. Record each Pine Editor result in `review/script_verification.csv`: `verification_status`, `test_date`, `symbol`, `timeframe`, the exact `compiler_message` and `reviewer_notes` (quote a field that contains a comma). A result applies only to the `sha256` in its row: after any edit, record the new hash and set the row back to `NOT_TESTED`. `pytest tests/test_knowledge_base.py` fails when a recorded hash no longer matches its file. Do not mark a script verified without that evidence. The record keeps five things apart:
+   - **Static check:** no findings from `review.offline_preflight`. This is not compiler evidence.
+   - **Compiler:** `verification_status` is `COMPILED` or `FAILED` for the exact `sha256` in the row.
+   - **Observed behaviour:** what the owner saw on a chart, in `reviewer_notes`.
+   - **Behaviour approval:** `approval_status` becomes `APPROVED` only after the owner has reviewed the behaviour in full. Compiling alone never approves a script.
+   - **Ingestion:** approving scripts does not approve ingestion, which needs the owner's separate decision (step 6).
 3. Set scripts' reuse rights and provenance separately when creating the future `data/script_catalog.json`; this package does not grant blanket reuse permission or mark any script approved.
 4. Confirm `data/signatures.json` against authoritative function references, especially overloads. Keep `complete_namespaces=[]` until an entire namespace is verified.
 5. First run an offline *read-only* preview of `ingest.read_chunks(Path("kb"), Path("data/signatures.json"))` in the project's Python environment. No provider keys or DB required for this preview.
@@ -26,7 +31,7 @@ Expected paths: `kb/notes/*.md`, `kb/scripts/*.pine`, `data/signatures.json`. Th
 ## Coverage
 
 - 7 Markdown note files, 43 short note sections.
-- 10 original Pine v6 illustrative scripts, all **unverified**.
+- 10 original Pine v6 illustrative scripts, all compiled by the owner on 2026-11-26 and none approved.
 - 31 partial function signature records; 0 complete namespaces.
 
 ## Human review references
