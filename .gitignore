@@ -18,6 +18,8 @@ labels/todo/
 review/smoke/out/
 # The held-out tasks stay private until the final evaluation; eval/golden.lock commits to their hashes.
 eval/golden/test/
+# AI-drafted dev tasks and scripts awaiting the owner's review (BLUEPRINT 13.10).
+eval/drafts/
 
 .DS_Store
 Thumbs.db

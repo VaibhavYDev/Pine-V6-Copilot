@@ -4,7 +4,7 @@ A Pine Script v6 assistant in early development. It is planned in three parts:
 
 - a checker that reads a Pine script and lists v6 problems, offline and without a model;
 - an assistant that looks up notes and function signatures, asks a model to write the answer, runs the checker and asks for a fix when needed;
-- an evaluation that runs hand-written tasks through the assistant and compares the results with TradingView's Pine Editor, checked by hand.
+- an evaluation that runs AI-drafted, owner-reviewed tasks through the assistant and compares the results with TradingView's Pine Editor, checked by hand.
 
 ## Status
 
@@ -17,7 +17,7 @@ Implemented and tested locally:
 
 A starter knowledge base is in `kb/` and `data/signatures.json`: 43 note sections, 10 example scripts and 31 function signatures. It was drafted with AI assistance and is waiting for the owner's review and approval. It and the v1 prompts were written before the benchmark tasks, the reverse of the order BLUEPRINT section 13.7 sets. The signature list is partial. On 2026-11-26 the owner compiled all 10 scripts, unchanged, in TradingView's Pine Editor; `review/script_verification.csv` records each result and what was seen on the chart against the script's SHA-256. The tests check that every recorded hash still matches its script. Compiling is not approval: no script's behaviour has been reviewed in full, and none is approved. The knowledge base has not been ingested yet.
 
-Still under development, in this order: the baseline evaluation, the `/ask` endpoint and page, and code reuse. Two benchmark tools exist, but the 70 tasks do not: `python -m eval.check_tasks` checks the structure of the task files (`--dev` checks the dev split only) and `python -m eval.freeze` locks their hashes. The 40 held-out tasks will stay out of this public repository until the final evaluation is complete and its publication approved: `eval/golden/test/` is git-ignored, the owner will keep a private backup, and `eval/golden.lock` will commit to all 70 task hashes. CI runs `python -m eval.freeze --check --public` after the tests. It checks the lock's format and distribution and verifies the 30 dev tasks, and it cannot verify held-out tasks that are not present; the owner's `python -m eval.freeze --check` needs all 70 once the lock is complete. Until the owner writes and freezes the tasks, both checks fail, and so does CI.
+Still under development, in this order: the baseline evaluation, the `/ask` endpoint and page, and code reuse. Two benchmark tools exist, but the 70 tasks do not: `python -m eval.check_tasks` checks the structure of the task files (`--dev` checks the dev split only) and `python -m eval.freeze` locks their hashes. The 40 held-out tasks will stay out of this public repository until the final evaluation is complete and its publication approved: `eval/golden/test/` is git-ignored, the owner will keep a private backup, and `eval/golden.lock` will commit to all 70 task hashes. CI runs `python -m eval.freeze --check --public` after the tests. It checks the lock's format and distribution and verifies the 30 dev tasks, and it cannot verify held-out tasks that are not present; the owner's `python -m eval.freeze --check` needs all 70 once the lock is complete. Until the tasks are written and the owner freezes them, both checks fail, and so does CI.
 
 The app is for local development only. The parser has no hard time limit yet, so the service must not be exposed publicly.
 

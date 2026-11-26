@@ -1,12 +1,14 @@
 # Pine v6 Copilot: Project Blueprint
 
-Version 1.2 · 24 November 2026 · Owner: Vaibhav
+Version 1.3 · 26 November 2026 · Owner: Vaibhav
 
 This file is the full plan for the project: what it is, why it exists, how it is built, how it is tested, and in what order the work happens. Where it differs from the earlier research doc, this file wins. Section 22 lists the differences.
 
 **Version 1.1 change:** the finished assistant understands a trader's requested indicator or strategy, searches an owner-reviewed Pine code catalog, then chooses to reuse a matching script, adapt an approved component, or generate new code. The deterministic checker and conditional repair remain. This is a planned extension, not a claim that Phase 0 already implements it. The approved Python/FastAPI/Postgres stack, Phase 0 SQL schema, and frozen A0–A3 benchmark remain unchanged.
 
 **Version 1.2 change:** amendments approved on 24 November 2026 for the benchmark and its integrity: the task schema and folders, strict validation and freezing, protection of the held-out tasks, label identifiers, the actual week-1 sample, the order of the remaining work, and an accurate record of how the starter knowledge base was produced. The Version 1.2 amendment at the end lists them.
+
+**Version 1.3 change:** amendments approved on 26 November 2026 let AI draft the benchmark tasks under mandatory owner review: the dev split in this repository, the held-out split in an isolated session, and every compiler result still recorded by hand (section 13.10). The Version 1.3 amendment at the end lists them.
 
 **How to use this file**
 
@@ -99,9 +101,9 @@ The goal is a job or internship in applied AI or Python backend work. Hiring tea
 | Retrieval that is designed, not copied from a tutorial | Hybrid search in Postgres, built on a tested finding about how Postgres splits names like `ta.sma` (section 10.4) |
 | Guardrails on model output | A deterministic checker, requirement coverage report and conditional repair (sections 9 and 11) |
 | Product engineering rather than a chat wrapper | Request interpretation, script matching, reuse provenance and measured coverage (sections 8, 10, 11 and 13.9) |
-| Evaluation with ground truth | Hand-written tasks, a frozen test split, results checked against the real compiler (section 13) |
+| Evaluation with ground truth | Owner-reviewed tasks, a frozen test split, results checked against the real compiler (section 13) |
 
-Four years of Pine experience is the edge. Most developers could not write the test tasks or the checker rules.
+Four years of Pine experience is the edge. Most developers could not review the test tasks or write the checker rules.
 
 ### 3.2 What already exists
 
@@ -132,7 +134,7 @@ So "a Pine chatbot with RAG" is not new. A measured answer to "does retrieval or
 
 - **After week 1:** applications can mention the checker and its first agreement number.
 - **After week 3:** use the full results. The retrieval-first extension should be described as implemented only when its separate tests and measured evaluation exist.
-- **CV line, to fill with measured numbers only:** "Built a Pine Script v6 assistant whose offline checker agrees with TradingView's compiler on [X] of [N] held-out scripts; the checker and repair loop raised scripts that compile from [A] to [B] of 27 test tasks I wrote."
+- **CV line, to fill with measured numbers only:** "Built a Pine Script v6 assistant whose offline checker agrees with TradingView's compiler on [X] of [N] held-out scripts; the checker and repair loop raised scripts that compile from [A] to [B] of 27 held-out test tasks."
 
 ## 4. Ground rules: TradingView's terms
 
@@ -142,7 +144,7 @@ This is a plain reading of TradingView's [Terms of Use](https://in.tradingview.c
 | --- | --- | --- |
 | Crawl or scrape the Pine docs | Scrapers, crawlers and bots are banned (12a) | Read the docs yourself. Write notes in your own words |
 | Put docs text in the repo or the app | No copies of documentation without written consent (3) | Ship only your own notes and scripts |
-| Build the test set from community scripts | No AI datasets from TradingView content (12c) | Write every task and script yourself |
+| Build the test set from community scripts | No AI datasets from TradingView content (12c) | Write every task and script yourself, or review AI drafts written from general knowledge (section 13.10) |
 | Call TradingView's compiler from code, tests or CI | Same scraper rule. There is no official compile API | Paste scripts into the Pine Editor by hand |
 | Use "TradingView" in the project name, domain or handle | Trademark rule (25.3) | Pick a neutral name and add the line below to the README |
 
@@ -197,7 +199,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    T[70 hand-written tasks] --> H[Eval harness]
+    T[70 owner-reviewed tasks] --> H[Eval harness]
     H --> P[Same pipeline as /ask<br/>4 variants]
     P --> O[Saved outputs]
     O --> M1[Checker metrics<br/>automatic]
@@ -282,9 +284,11 @@ pine-v6-copilot/
 │   ├── app.py
 │   └── static/               index.html, app.js, style.css
 ├── eval/
-│   ├── golden/dev/*.toml     hand-written tasks. Claude Code cannot edit these
+│   ├── golden/dev/*.toml     owner-approved tasks. Claude Code cannot edit these
 │   ├── golden/test/*.toml    held-out tasks, git-ignored until published (13.7); reads are blocked within the limits in 17.2
 │   ├── golden.lock           hashes of the task files
+│   ├── drafts/               git-ignored dev-task drafts awaiting owner review (13.10)
+│   ├── heldout_authoring_prompt.md  prompt for the isolated held-out drafting session (13.10)
 │   ├── run.py  export.py  judge.py  agreement.py  recall.py  report.py  freeze.py  check_tasks.py
 │   ├── coverage.py            separate request-to-code evaluation (after baseline)
 │   ├── request_cases/*.toml   separate owner-written request cases, not baseline tasks
@@ -916,7 +920,7 @@ Tests replace these two functions with fakes. No test calls a real provider.
 
 ### 13.1 Tasks
 
-The owner writes 70 tasks. Code tasks end in a script that can be compiled. Question tasks end in a written answer.
+The owner writes 70 tasks, or reviews and approves AI-assisted drafts of them (section 13.10). Code tasks end in a script that can be compiled. Question tasks end in a written answer.
 
 | Category | Kind | Total | Dev | Test | Each task holds |
 | --- | --- | --- | --- | --- | --- |
@@ -1069,7 +1073,7 @@ Return JSON only, in this shape:
 6. Report counts, such as 21 of 27, next to every percentage. With 27 code tasks, one task is about 4 points.
 7. For A3 against A0 on checker-clean rate, report a 95% bootstrap interval for the difference: resample the tasks 2,000 times, keeping each task's pair together.
 8. Each run file records the commit, the model IDs, the prompt version and the time.
-9. Say in the README who wrote the tasks, that the starter knowledge base was drafted with AI assistance, how the owner reviewed it, and that it and the v1 prompts predate the tasks (version 1.2).
+9. Say in the README who wrote the tasks (for AI-assisted tasks, the disclosure in section 13.10), that the starter knowledge base was drafted with AI assistance, how the owner reviewed it, and that it and the v1 prompts predate the tasks (version 1.2).
 10. Claude Code never opens, searches or lists the test tasks in `eval/golden/test/`. Apart from the owner, only programs read them: `python -m eval.freeze` hashes them, the owner's full `python -m eval.check_tasks` checks their structure, and the approved `--split test` run uses them. Section 17.2 lists the protections and their limits. Those protections also stop the eval-reviewer, so comparing the test tasks with prompts, `kb/` and code (rule 4) needs the owner's separate authorization: a review session isolated from development that reports only files, lines and task IDs, or the owner's own check (version 1.2).
 11. The test tasks stay out of the public repository until the held-out evaluation is complete and its publication is approved (version 1.2). `eval/golden/test/` is git-ignored, the owner keeps a private backup outside the repository, and `eval/golden.lock` records all 70 hashes, so the public lock commits to the test tasks before they are run. Held-out run files and held-out Pine Editor labels must also stay out of git until then. That is not enforced yet: all labels share `labels/pine_editor.csv` and all runs share `eval/runs/`, so their held-out locations need an owner decision before the held-out round. CI runs `python -m eval.freeze --check --public`, which requires 70 well-formed lock entries in the section 13.1 distribution with unique task IDs, validates the dev tasks and their hashes, and skips the test tasks only when `eval/golden/test/` is absent; if that folder exists, all 40 must be present and match. It cannot show that unpublished test tasks exist, are valid or match their hashes: the owner's full `python -m eval.check_tasks` and `python -m eval.freeze --check` show that locally, and once the tasks are published, CI shows that they exist and match their hashes. Neither `.gitignore` nor Claude Code's hooks isolate the tasks completely, and `git add -f` would still publish them.
 
@@ -1119,6 +1123,18 @@ Measure separately, with counts and saved raw outputs:
 | Latency and model cost | p50/p95 and token/provider spend per route | Actual logs and run metadata |
 
 Start with a small dev pilot; choose final sample size and freeze independently before making claims. Report a baseline generation-only comparison using identical requests and model settings; do not present descriptive product metrics as causal A0–A3 results. If the router uses an extra model call, include that cost. Do not infer profitable trades or successful execution from any of these measures.
+
+### 13.10 AI-assisted task authoring (version 1.3)
+
+The owner may have the tasks drafted by AI. The owner stays responsible for every task, and the format, counts, validation, freeze and held-out protections above are unchanged.
+
+1. **Review.** An AI draft is never ground truth. The owner reads, corrects and approves every task before `python -m eval.freeze`, and checks that no held-out task duplicates a dev task.
+2. **Compiler evidence stays manual.** The owner compiles every script a task needs in the Pine Editor: each `input_code`, each `reference_code`, and a reference solution for each generate task, kept outside the task file. `error_text` is copied from the Pine Editor word for word, and a draft leaves it empty. No model or tool supplies a compile result. Apart from what the task files hold, held-out compile results and the generate reference solutions stay in the private backup until publication, never in `labels/` or elsewhere under `eval/`.
+3. **Dev split.** Claude Code may draft the 30 dev tasks. It writes them to the git-ignored `eval/drafts/`, never to `eval/golden/`, and the owner copies approved drafts into `eval/golden/dev/`. Drafts must not be derived from the knowledge base, the prompts, the checker fixtures, the rule examples in `docs/rules.md` or the smoke tests, but Claude Code can read all of them, so the dev split is repository-aware and not independently constructed.
+4. **Test split.** The 40 held-out tasks are drafted in a separate AI session with no access to this repository, the knowledge base, the dev tasks, the prompts, the fixtures or the smoke tests. The owner gives it only `eval/heldout_authoring_prompt.md` and uses a model that is neither a writer under evaluation nor the judge, in a fresh chat or API call with web search, tools, connectors, memory and custom instructions turned off, and training on the chat turned off where the service allows it. The owner moves the output into `eval/golden/test/` locally, and keeps the raw replies, staging files and backup outside the repository, the Claude Code scratchpad and any storage that Claude can reach through a connector. Claude Code never sees the drafts or the tasks (section 13.7 rule 10 and section 17.2). If a test task is drafted with repository access, the README must say that the test split is repository-aware.
+5. **No TradingView content.** The AI is given no documentation text or community scripts (section 4), and the owner rewrites any draft passage that reads like the manual.
+6. **Records.** The README names each split's drafting model and date, and the commit of `eval/heldout_authoring_prompt.md` that the held-out session was given. The held-out session's raw replies stay with the private backup (section 13.7 rule 11) until publication.
+7. **Disclosure.** The README says that the tasks were drafted by AI and reviewed by the owner, that the dev split was drafted with repository access, and that the held-out split was drafted without repository access apart from its authoring prompt, which was written with repository access, and that the owner, who knows the repository, then reviewed and corrected the held-out tasks. Neither split is a human-written benchmark, and neither is independent of the repository or of the drafting models' knowledge.
 
 ## 14. Security and cost control
 
@@ -1207,7 +1223,7 @@ Three weeks. The checker and the test tasks come first, because they are useful 
 | --- | --- |
 | `docs/rules.md` and every fixture pair | The project skeleton and plumbing |
 | The first three rules (E01, E02, E13) | The remaining rules, from `docs/rules.md` |
-| All 70 tasks | Ingest, retrieval, pipeline, API, web page |
+| All 70 tasks, or the review and approval of AI drafts (13.10) | Ingest, retrieval, pipeline, API, web page, and dev-task drafts for owner review (13.10) |
 | `data/signatures.json` and `kb/` | The eval harness and report |
 | Every Pine Editor label and judge label | Tests for all of the above |
 | The README numbers and limits | README structure and run instructions |
@@ -1232,7 +1248,7 @@ The owner reads every diff before it is committed.
 - [ ] Paste every snippet into the Pine Editor and record the result.
 - [ ] Write E01, E02 and E13 by hand from the skeleton in section 9.2.
 - [ ] Fill `data/signatures.json` for the functions the tasks use.
-- [ ] Write all 70 tasks. Run `python -m eval.freeze`.
+- [ ] Write all 70 tasks, or review AI drafts of them (section 13.10). Run `python -m eval.freeze`.
 - [ ] Run prompt 1 in Claude Code.
 - [ ] Label the week-1 scripts (section 13.5). Run `python -m eval.agreement`.
 
@@ -1517,12 +1533,12 @@ Rules: don't explain the code line by line. Write code that reads as if I wrote 
 
 ### 17.7 `CLAUDE.md`
 
-The repository-root `CLAUDE.md` is the authoritative implementation-instruction file. For convenient review, its version 1.2 content is reproduced below. When updating its rules, update both this snapshot and the real file in the **same owner-approved specification change**, without automatically editing protected benchmark files.
+The repository-root `CLAUDE.md` is the authoritative implementation-instruction file. For convenient review, its version 1.3 content is reproduced below. When updating its rules, update both this snapshot and the real file in the **same owner-approved specification change**, without automatically editing protected benchmark files.
 
 ````markdown
 # Pine v6 Copilot — Claude Code Rules
 
-This repository builds a Pine Script v6 assistant with an offline static checker, retrieval, bounded repair and measured evaluation. Version 1.1 also adds an **opt-in, retrieval-first trader-request workflow**: interpret the requirements, match reviewed scripts, reuse/adapt/generate, report requirement coverage and provenance, then check and conditionally repair code. The original A0–A3 benchmark and Phase 0 schema stay unchanged. These are specifications, not claims of completed features. The owner defines Pine rules, curates reusable code/rights, writes benchmark tasks and records Pine Editor labels. Claude Code implements only approved work.
+This repository builds a Pine Script v6 assistant with an offline static checker, retrieval, bounded repair and measured evaluation. Version 1.1 also adds an **opt-in, retrieval-first trader-request workflow**: interpret the requirements, match reviewed scripts, reuse/adapt/generate, report requirement coverage and provenance, then check and conditionally repair code. The original A0–A3 benchmark and Phase 0 schema stay unchanged. These are specifications, not claims of completed features. The owner defines Pine rules, curates reusable code/rights, writes or reviews and approves every benchmark task (BLUEPRINT 13.10) and records Pine Editor labels. Claude Code implements only approved work.
 
 **Authority:** `BLUEPRINT.md` is the source of truth for scope, architecture, file ownership, phases and acceptance criteria. `docs/rules.md` defines checker rules and severities. This file controls implementation behavior. If they conflict or a requirement is unsupported, stop, identify the conflict and request a decision. Never quietly change the specification.
 
@@ -1553,11 +1569,12 @@ This repository builds a Pine Script v6 assistant with an offline static checker
 ## 3. File ownership and evaluation integrity
 
 - **Never edit:** `eval/golden/**`, `eval/golden.lock` or `labels/pine_editor.csv`. These are owner-managed ground truth. When the separately approved matching evaluation begins, also protect owner-written `eval/request_cases/**` and `eval/request_cases.lock` with hooks and CI before using them.
+- **Benchmark drafting (BLUEPRINT 13.10):** Claude Code may draft dev tasks only, in the git-ignored `eval/drafts/`, for the owner to review and copy into `eval/golden/dev/`, and never derives them from `kb/`, `prompts/`, `docs/rules.md`, the checker fixtures or the smoke tests. It never drafts or sees held-out tasks, never writes `error_text` or a compile result, and never edits `eval/golden/**`. Its draft scripts stay unverified until the owner compiles them.
 - Never run `python -m eval.freeze` without `--check`, or `python -m eval.check_tasks` without `--dev`; the owner runs those. Do not regenerate hashes, labels or test fixtures to make a failing result pass.
 - Read the frozen test split only through the approved evaluation command that explicitly specifies `--split test`; `python -m eval.freeze --check` only hashes it. Never open, search, list or diff `eval/golden/test/` yourself; when a search, diff or log covers `eval/` or the whole repository, limit it to the files you need, such as `*.py`; a `*.toml` filter still reaches the tasks, so name `pyproject.toml` directly. Never use held-out tasks, labels or outputs to tune prompts, rules, retrieval or examples.
 - Never put test answers in `kb/`, prompts, fixtures, few-shot examples or application code. Do not hardcode expected evaluation outputs.
 - Only the owner changes a rule from warning to error. Apply severities from `docs/rules.md`; flag contradictions for review.
-- Pine test examples must come from owner-approved `tests/fixtures/`, `docs/rules.md` or `kb/`. Do not invent unverified Pine functions or signatures.
+- Pine examples in pytest tests must come from owner-approved `tests/fixtures/`, `docs/rules.md` or `kb/`. Do not invent unverified Pine functions or signatures.
 - `data/script_catalog.json` is owner-curated. Never fabricate script descriptions, verification dates, hashes, licenses, permitted reuse, requirements or Pine Editor results.
 - Never import, scrape, copy or reuse third-party code without documented appropriate permission; similarity does not establish license rights.
 - Keep the new matching/requirements test split and results separate from the frozen A0–A3 tasks. Never tune a router on held-out examples; only the owner writes and freezes `eval/request_cases/` and its lock.
@@ -1779,7 +1796,7 @@ Be ready to answer each of these in a minute.
 | How did you validate the LLM judge? | I labelled 40 answers by hand and report how often the judge agreed. It must quote the words it relied on |
 | What are the limits? | A small test set, a starter corpus drafted with AI assistance before the tasks were written, a checker that covers a fixed list of rules, and no proof that a strategy's logic is right |
 | How do you control cost and abuse? | Input caps, `max_tokens`, at most three calls per request, a daily token budget in Postgres and a spend limit at the provider. The checker endpoint uses no model at all |
-| What did AI write? | Claude Code wrote most of the plumbing from this blueprint, and the starter notes, scripts and signature list were drafted with AI assistance; they await my review. I define the rules and their severities. The benchmark tasks and the Pine Editor labels are mine to write by hand. I read every diff |
+| What did AI write? | Claude Code wrote most of the plumbing from this blueprint, and the starter notes, scripts and signature list were drafted with AI assistance; they await my review. I define the rules and their severities. AI drafts the benchmark tasks, the dev split in this repository and the held-out split in a separate session, and I review and approve each one. I compile every script the tasks need and record the Pine Editor labels by hand. I read every diff |
 
 ## 21. Glossary
 
@@ -1798,7 +1815,7 @@ Be ready to answer each of these in a minute.
 | Provenance | Where code came from, what reuse permission exists and whether it was changed |
 | Requirement coverage | Supported, missing and uncertain requested behavior, not a compilation guarantee |
 | Conditional repair | Only attempts a fix for a verified, actionable static error; limited to two attempts |
-| Golden set | Hand-written tasks with known correct answers |
+| Golden set | Owner-reviewed tasks with known correct answers |
 | Dev and test split | Dev tasks are for tuning. Test tasks are used once, for the final numbers |
 | Precision | Of the things flagged, how many were really wrong |
 | Recall | Of the things really wrong, how many were flagged |
@@ -1849,3 +1866,12 @@ What each check shows:
 | Offline checker verification (`pytest`) | The checker reports what its fixtures expect | That TradingView's compiler agrees |
 | Pine Editor compiler verification (the owner, by hand) | TradingView compiles that exact script, identified by its SHA-256 | That the script does what was asked |
 | Trading strategy correctness (owner review) | The script implements the requested behavior | Profit, fills or execution quality |
+
+## Version 1.3 amendment — AI-assisted benchmark authoring
+
+Approved by the owner on 26 November 2026. The architecture, the A0–A3 method, the metrics, the task schema and counts, the validators, the freeze and the held-out protections are unchanged.
+
+1. **Authoring** (sections 3, 4, 5, 13.1, 16, 20 and 21): tasks may be drafted by AI under section 13.10. The owner reviews and approves every task, keeps all compiler evidence manual and keeps held-out compile results private.
+2. **Dev drafts** (sections 7, 13.10 and 17.7, and section 3 of `CLAUDE.md`): Claude Code drafts dev tasks in the git-ignored `eval/drafts/` and never edits `eval/golden/`. The owner copies approved drafts in.
+3. **Held-out drafts** (section 13.10): a separate AI session without repository access, web search, tools, connectors or memory, given only `eval/heldout_authoring_prompt.md`.
+4. **Disclosure** (section 13.7 rule 9 and section 13.10): the README names the drafting models and the prompt's commit and says how each split was drafted. Neither split is a human-written benchmark, and neither is independent of the repository.
