@@ -15,3 +15,23 @@ aeb92f1c1269286ba99ff00daaadf0968943df2a43acf2442dc22df4f5ffd543,kb_script,yes,,
 fdbb840fe6447896120bd4aac7e32248a4118bb41716a654ec1ea0b95c78f56f,kb_script,yes,,2026-11-26
 b982058110491f27b4b20062d3c116cb978f4066ca5aa85e901fe2f1e17dfeb2,kb_script,yes,,2026-11-26
 138939290c059ad272190bb73cb865d9d9d136e1cb06e2160ff9d69d63408771,kb_script,yes,,2026-11-26
+ede37d85959a0154fc58c98f0a5d79007ff0f91caf61c4031b374f89bb9a992a,task_reference,no,"Cannot call ""ta.ema"" with argument ""length""=""adaptiveLength"". An argument of ""series int"" type was used but a ""simple int"" is expected. (CE10123)",2026-11-26
+915e76ca4d1800c4776d6d7533609fb9c8cc8ae3f2af05e15843754bfd91d40c,task_reference,yes,,2026-11-26
+d1ba10de089b9981e80643830a7aef928de034b8cf42cf44afb58d5aab85bd5f,task_reference,no,"Cannot modify global variable ""signalCount"" in function (CE10088)",2026-11-26
+1eb54f1857a07aa540cfedec66941ae7caf685d3cc8ad0a3f571b0d23e4668e2,task_reference,yes,,2026-11-26
+6c74df8fcb8724e533e42d876942fe7b02518d44a15b0b54f424891781247fb2,task_reference,no,"Cannot call ""operator ?:"" with argument ""expr1""=""call ""operator +"" (series string)"". An argument of ""series string"" type was used but a ""series float"" is expected. (CE10123)",2026-11-26
+fcada4cc3cb77191f2ff193adeb2f76d639e9571d392656cfbeaadfd9dd8a0e9,task_reference,yes,,2026-11-26
+b07f86f04d2a5c1c60a0dc88cb7fb5c3cdc659242a844b97077b00eec769c6fb,task_reference,no,"Undeclared identifier ""bodySize"" (CE10272)",2026-11-26
+c7ce6f95610ceca9501d771eeed3edf6911c80b6ee08d20da983ec1f16008ee3,task_reference,yes,,2026-11-26
+a3e200042c181e665fc3cbe35c282121d667cf5545aceda4660dd373300a3362,task_reference,yes,,2026-11-26
+b68722b5511166c6227f572e1365166bccaabc51e73c2bf86d45b51264eff6f9,task_reference,yes,,2026-11-26
+b4f6e25b391b64db10ee5131b40727fc1870ff61984107917ec4c99cc4b5480f,task_reference,yes,,2026-11-26
+9ffba56ac53cb487a633b63b7acb62d6098df4297aadc559cba909a1aea8f748,task_reference,yes,,2026-11-26
+f68d450f4470ee6d8456237478158a0c2bf017bdbeb083931257a91da529ea94,task_reference,yes,,2026-11-26
+5ceb83f245c1370f4ced9dcba2213322134a2933a5a95b906f5c0dad0a0a447d,task_reference,yes,,2026-11-26
+eb6fbd64bec94b7f5ab4ffb26e56cfa69ea2782d0061a93a8989e6f1b05bcd65,task_reference,yes,,2026-11-26
+c19dbf587c20a5894ee0148c352de434cf1b20278aca3747eb6026de485b8489,task_reference,yes,,2026-11-26
+35f7a14c8f8dd13bca73509755ea081e8701a17872b74e449cee9c0a142f5b6f,task_reference,yes,,2026-11-26
+b37c77209c52391a3983c6f8f784cd407caae73a93a97564d4eeba0960b04f91,task_reference,yes,,2026-11-26
+c17f995429e8e753625261a4e5ebc022024f2d744c2533161a791806a5a94775,task_reference,yes,,2026-11-26
+e0876d607c94a15aefc6eef3ed67efdff946053739532d6a94ed27aeab6d1414,task_reference,yes,,2026-11-26
