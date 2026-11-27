@@ -1,0 +1,6 @@
+id = "generate-007"
+category = "generate"
+split = "dev"
+question = '''Write a Pine Script v6 opening-range breakout strategy for intraday charts. Use input.session for two inputs: the trading session, default "0930-1600", and the opening range, default "0930-1000". Record the high and low of the opening range each day. After the range ends and while the trading session is open, enter with strategy.entry, long when a bar closes above the range high or short when it closes below the range low, with at most one trade per day. Give each entry a strategy.exit with its stop at the other side of the range and its target at twice the range height from the signal bar's close. Use the default order size, and leave each position open until its stop or target fills.'''
+must_call = ["input.session", "strategy.entry", "strategy.exit"]
+must_not_match = []

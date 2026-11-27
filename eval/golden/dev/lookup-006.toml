@@ -1,0 +1,9 @@
+id = "lookup-006"
+category = "lookup"
+split = "dev"
+question = 'How does str.format() put values into a string in Pine Script v6, and how do you show a float with exactly two decimal places with it?'
+gold_symbols = ["str.format"]
+facts = [
+  'Each placeholder in braces, such as {0} or {1}, is replaced by the argument with that index among the arguments after the format string',
+  'A number pattern such as {0,number,0.00} shows a value with exactly two decimal places',
+]

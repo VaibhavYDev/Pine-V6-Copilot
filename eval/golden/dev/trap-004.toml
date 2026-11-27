@@ -1,0 +1,9 @@
+id = "trap-004"
+category = "trap"
+split = "dev"
+question = 'On a 60-minute chart of a US stock, a Pine Script v6 indicator marks the last bar of the regular session with if hour == 16, but it never marks anything. Why, and what would identify that bar?'
+facts = [
+  '''hour and minute give the bar's opening time, not its closing time''',
+  'The last hourly bar of the session opens before 16:00, so hour is never 16 during the regular session',
+  '''Either the bar's closing time, as in hour(time_close) == 16, or session.islastbar_regular identifies that bar''',
+]

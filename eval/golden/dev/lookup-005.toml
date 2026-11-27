@@ -1,0 +1,9 @@
+id = "lookup-005"
+category = "lookup"
+split = "dev"
+question = 'What does math.round_to_mintick(number) do in Pine Script v6, what value does it round to, and what type of value does it return?'
+gold_symbols = ["math.round_to_mintick"]
+facts = [
+  '''It rounds number to the nearest multiple of the symbol's tick size, syminfo.mintick''',
+  'It returns a float',
+]

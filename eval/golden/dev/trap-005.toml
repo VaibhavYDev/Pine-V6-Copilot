@@ -1,0 +1,8 @@
+id = "trap-005"
+category = "trap"
+split = "dev"
+question = 'A Pine Script v6 strategy calls strategy.entry("Long", strategy.long) on every bar where its condition is true, to add to the position, but the position never grows beyond the first entry. Why, and which strategy() setting lets it add to the position?'
+facts = [
+  'With the default pyramiding setting, strategy.entry does not add to an open position in the same direction',
+  'Setting pyramiding in strategy() to a number such as 3 allows up to that many entries in the same direction',
+]

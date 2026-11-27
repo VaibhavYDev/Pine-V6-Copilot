@@ -17,7 +17,7 @@ Implemented and tested locally:
 
 A starter knowledge base is in `kb/` and `data/signatures.json`: 43 note sections, 10 example scripts and 31 function signatures. It was drafted with AI assistance and is waiting for the owner's review and approval. It and the v1 prompts were written before the benchmark tasks, the reverse of the order BLUEPRINT section 13.7 sets. The signature list is partial. On 2026-11-26 the owner compiled all 10 scripts, unchanged, in TradingView's Pine Editor; `review/script_verification.csv` records each result and what was seen on the chart against the script's SHA-256. The tests check that every recorded hash still matches its script. Compiling is not approval: no script's behaviour has been reviewed in full, and none is approved. The knowledge base has not been ingested yet.
 
-Still under development, in this order: the baseline evaluation, the `/ask` endpoint and page, and code reuse. Two benchmark tools exist, but the 70 tasks do not: `python -m eval.check_tasks` checks the structure of the task files (`--dev` checks the dev split only) and `python -m eval.freeze` locks their hashes. The 40 held-out tasks will stay out of this public repository until the final evaluation is complete and its publication approved: `eval/golden/test/` is git-ignored, the owner will keep a private backup, and `eval/golden.lock` will commit to all 70 task hashes. CI runs `python -m eval.freeze --check --public` after the tests. It checks the lock's format and distribution and verifies the 30 dev tasks, and it cannot verify held-out tasks that are not present; the owner's `python -m eval.freeze --check` needs all 70 once the lock is complete. Until the tasks are written and the owner freezes them, both checks fail, and so does CI.
+Still under development, in this order: the baseline evaluation, the `/ask` endpoint and page, and code reuse. The 70-task benchmark is frozen, with two verification tools: `python -m eval.check_tasks` checks the structure of the task files (`--dev` checks the dev split only) and `python -m eval.freeze` locks their hashes. The 40 held-out tasks will stay out of this public repository until the final evaluation is complete and its publication approved: `eval/golden/test/` is git-ignored, the owner keeps a private backup, and `eval/golden.lock` records all 70 task hashes. CI runs `python -m eval.freeze --check --public` after the tests. It checks the lock's format and distribution and verifies the 30 dev tasks, and it cannot verify held-out tasks that are not present; the owner's `python -m eval.freeze --check` requires all 70 task files. The benchmark was frozen on 27 November 2026.
 
 The app is for local development only. The parser has no hard time limit yet, so the service must not be exposed publicly.
 
@@ -69,3 +69,59 @@ MIT, see [LICENSE](LICENSE). Dependencies keep their own licenses. pynescript (L
 ## Notice
 
 This project is not affiliated with, endorsed by or sponsored by TradingView. Pine Script® and TradingView® are trademarks of TradingView, Inc.
+
+## Benchmark methodology and limitations
+
+The benchmark contains 70 AI-drafted, owner-approved Pine Script tasks:
+30 development tasks and 40 held-out tasks.
+
+| Split | Tasks | Drafting model | Date |
+| --- | ---: | --- | --- |
+| Development | 30 | Claude Opus 5.5 | 2026-11-26 |
+| Held-out | 40 | GPT-6.2 High (user-selected) | 2026-11-27 |
+
+The held-out authoring prompt is recorded at commit `71a5bae`
+in `eval/heldout_authoring_prompt.md`.
+
+### Dataset verification
+
+- 70 manual TradingView Pine Editor compiler checks.
+- 60 successful compilations and 10 intentional compiler failures.
+- Zero unresolved unexpected compiler outcomes.
+- 1,980 automated near-duplicate comparisons, with four flagged
+  pairs reviewed and retained.
+- All 70 task hashes recorded in `eval/golden.lock`.
+- Full and public-mode integrity checks passed locally.
+- Owner approval and dataset freeze: 2026-11-27.
+
+### Limitations
+
+Neither split is a human-written or independently constructed benchmark.
+The development split was drafted with repository access.
+The held-out split was drafted in a separate ChatGPT conversation,
+but memory and session isolation were not verified.
+Its drafts were subsequently shared with the development conversation
+and temporarily stored inside the local repository before relocation.
+
+The starter knowledge base and prompts predate benchmark construction.
+Some tasks across the two splits test related concepts.
+Automated duplicate detection cannot rule out semantic overlap.
+
+Compilation establishes compiler acceptance or rejection, not full
+functional, factual or trading-strategy correctness.
+Behavioural and factual verification was not exhaustive.
+
+The benchmark preparation results are not Copilot accuracy results.
+Model performance has not yet been measured.
+
+### Reproducibility and privacy
+
+The 30 development tasks are public.
+The 40 held-out tasks, raw drafts and private compiler records remain
+unpublished. The owner retains a private backup.
+
+The public integrity check validates the lock and available tasks.
+It cannot verify unpublished task contents when they are absent.
+
+GPT-6.2 and Claude Opus 5.5 are benchmark drafting models;
+GPT-6.2 is excluded from the evaluated writers and judge.

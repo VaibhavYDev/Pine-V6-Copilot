@@ -1,0 +1,38 @@
+id = "fix-001"
+category = "fix"
+split = "dev"
+question = 'Convert this Pine Script v5 indicator to v6. It must count and highlight the same trend flips as before.'
+input_code = '''
+//@version=5
+indicator("Trend Flip Counter")
+shortSpan = input.int(8, "Short EMA span")
+longSpan = input.int(34, "Long EMA span")
+
+trend = ta.ema(close, shortSpan) > ta.ema(close, longSpan) ? 1 : -1
+flipped = ta.change(trend)
+
+var int flips = 0
+if flipped
+    flips += 1
+
+plot(flips, "Trend flips", color.blue, style = plot.style_stepline)
+bgcolor(flipped ? color.new(color.orange, 80) : na)
+'''
+reference_code = '''
+//@version=6
+indicator("Trend Flip Counter")
+shortSpan = input.int(8, "Short EMA span")
+longSpan = input.int(34, "Long EMA span")
+
+trend = ta.ema(close, shortSpan) > ta.ema(close, longSpan) ? 1 : -1
+flipped = nz(ta.change(trend)) != 0
+
+var int flips = 0
+if flipped
+    flips += 1
+
+plot(flips, "Trend flips", color.blue, style = plot.style_stepline)
+bgcolor(flipped ? color.new(color.orange, 80) : na)
+'''
+must_call = ["ta.ema", "plot", "bgcolor"]
+must_not_match = []

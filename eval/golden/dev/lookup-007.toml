@@ -1,0 +1,10 @@
+id = "lookup-007"
+category = "lookup"
+split = "dev"
+question = 'Can hline() draw a level that changes on every bar, such as a 20-bar EMA, in Pine Script v6? What kind of price argument does it accept, and what should be used for a moving level instead?'
+gold_symbols = ["hline", "plot"]
+facts = [
+  'The price argument of hline() must be an input or constant value, not a series',
+  'Passing a value that changes on every bar, such as an EMA, causes a compile error',
+  'A level that changes on every bar is drawn with plot() or with line drawings instead',
+]

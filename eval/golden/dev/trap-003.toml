@@ -1,0 +1,8 @@
+id = "trap-003"
+category = "trap"
+split = "dev"
+question = 'A Pine Script v6 indicator on a Heikin Ashi chart uses request.security(syminfo.tickerid, "60", close) to get hourly closes, but the values differ from the real closing prices. Why, and how can it request the real prices?'
+facts = [
+  'On a Heikin Ashi chart, syminfo.tickerid refers to the Heikin Ashi data, so the request returns Heikin Ashi values',
+  'Requesting the standard, non-Heikin Ashi ticker returns the real prices, for example with ticker.new(syminfo.prefix, syminfo.ticker)',
+]

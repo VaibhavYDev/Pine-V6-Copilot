@@ -1,0 +1,10 @@
+id = "trap-002"
+category = "trap"
+split = "dev"
+question = 'A Pine Script v6 indicator creates a label on every bar where volume spikes and never deletes any, yet on a long chart history the labels on older bars are missing. Why, how can it keep more of them, and what is the most it can keep?'
+facts = [
+  'By default a script keeps only about its 50 most recent labels',
+  'When a new label exceeds the limit, the oldest label is deleted automatically',
+  'Setting max_labels_count in indicator() or strategy() raises the limit',
+  'max_labels_count can be at most 500',
+]

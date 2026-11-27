@@ -1,0 +1,6 @@
+id = "generate-003"
+category = "generate"
+split = "dev"
+question = '''Write a Pine Script v6 overlay indicator that uses request.security and plot() to draw the previous completed day's high and low as step lines on intraday charts. The lines must not change during the current day and must not use future data on historical bars. On daily and higher timeframes, plot nothing.'''
+must_call = ["request.security", "plot"]
+must_not_match = []

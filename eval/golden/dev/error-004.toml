@@ -1,0 +1,27 @@
+id = "error-004"
+category = "error"
+split = "dev"
+question = '''This Pine Script v6 indicator should plot each bar's body size as a fraction of its high-to-low range, but it does not compile. Explain the error and fix it.'''
+input_code = '''
+//@version=6
+indicator("Body Size Ratio")
+bodySize := math.abs(close - open)
+rangeSize = high - low
+bodyRatio = rangeSize > 0 ? bodySize / rangeSize : 0.0
+
+plot(bodyRatio, "Body to range ratio", color.teal)
+hline(0.5, "Half", color.gray)
+'''
+error_text = 'Undeclared identifier "bodySize" (CE10272)'
+reference_code = '''
+//@version=6
+indicator("Body Size Ratio")
+bodySize = math.abs(close - open)
+rangeSize = high - low
+bodyRatio = rangeSize > 0 ? bodySize / rangeSize : 0.0
+
+plot(bodyRatio, "Body to range ratio", color.teal)
+hline(0.5, "Half", color.gray)
+'''
+must_call = ["plot"]
+must_not_match = []

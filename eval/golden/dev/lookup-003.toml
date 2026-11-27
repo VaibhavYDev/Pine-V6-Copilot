@@ -1,0 +1,10 @@
+id = "lookup-003"
+category = "lookup"
+split = "dev"
+question = 'What does ta.highestbars(source, length) return in Pine Script v6, and how can its result be turned into the highest value itself?'
+gold_symbols = ["ta.highestbars"]
+facts = [
+  'It returns the offset from the current bar to the bar with the highest source value over the last length bars',
+  'The offset is zero or negative: 0 is the current bar and -3 is three bars ago',
+  'Reading source that many bars back, as source[-offset] or source[math.abs(offset)], gives the highest value',
+]

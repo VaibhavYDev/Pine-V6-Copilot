@@ -1,0 +1,21 @@
+id = "fix-005"
+category = "fix"
+split = "dev"
+question = 'Convert this Pine Script v5 indicator to v6 so that it marks exactly the same bars as it does in v5.'
+input_code = '''
+//@version=5
+indicator("Wide Range Volume Bars", overlay = true)
+wideRange = high - low > 2 * ta.atr(14)
+confirmed = wideRange and volume > 1.5 * ta.ema(volume, 30)
+plotshape(confirmed, "Wide range on heavy volume", shape.labelup, location.belowbar, color.green, size = size.small)
+'''
+reference_code = '''
+//@version=6
+indicator("Wide Range Volume Bars", overlay = true)
+wideRange = high - low > 2 * ta.atr(14)
+averageVolume = ta.ema(volume, 30)
+confirmed = wideRange and volume > 1.5 * averageVolume
+plotshape(confirmed, "Wide range on heavy volume", shape.labelup, location.belowbar, color.green, size = size.small)
+'''
+must_call = ["ta.atr", "ta.ema"]
+must_not_match = ['(?m)^(?:(?!//).)*\band(?:[ \t]+|[ \t]*\n[ \t]+)[^\n/]*\bta\.']

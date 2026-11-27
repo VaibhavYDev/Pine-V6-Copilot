@@ -1,0 +1,6 @@
+id = "generate-005"
+category = "generate"
+split = "dev"
+question = '''Write a Pine Script v6 overlay indicator that finds swing highs with ta.pivothigh, using 5 bars on each side. Store each pivot as an object of a user-defined type that holds the pivot price, its bar index and its label, and keep only the 10 most recent pivots in an array. Draw a label above each pivot showing its price. When an eleventh pivot arrives, delete the oldest pivot's label and remove it from the array.'''
+must_call = ["ta.pivothigh", "label.new"]
+must_not_match = []

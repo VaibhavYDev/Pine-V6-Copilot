@@ -1,0 +1,66 @@
+id = "fix-006"
+category = "fix"
+split = "dev"
+question = 'Convert this Pine Script v5 indicator to v6 so that it counts the same untested levels.'
+input_code = '''
+//@version=5
+indicator("Overbought Close Levels")
+
+type Level
+    float price
+    int barIndex
+    bool tested = na
+
+var levels = array.new<Level>()
+
+if ta.rsi(close, 14) > 70
+    levels.push(Level.new(close, bar_index))
+
+int i = levels.size()
+while i
+    i -= 1
+    level = levels.get(i)
+    if bar_index - level.barIndex > 500
+        levels.remove(i)
+    else if na(level.tested) and bar_index > level.barIndex and low <= level.price
+        level.tested := true
+
+untested = 0
+for level in levels
+    if na(level.tested)
+        untested += 1
+
+plot(untested, "Untested levels", color.purple, style = plot.style_stepline)
+'''
+reference_code = '''
+//@version=6
+indicator("Overbought Close Levels")
+
+type Level
+    float price
+    int barIndex
+    bool tested = false
+
+var levels = array.new<Level>()
+
+if ta.rsi(close, 14) > 70
+    levels.push(Level.new(close, bar_index))
+
+int i = levels.size()
+while i > 0
+    i -= 1
+    level = levels.get(i)
+    if bar_index - level.barIndex > 500
+        levels.remove(i)
+    else if not level.tested and bar_index > level.barIndex and low <= level.price
+        level.tested := true
+
+untested = 0
+for level in levels
+    if not level.tested
+        untested += 1
+
+plot(untested, "Untested levels", color.purple, style = plot.style_stepline)
+'''
+must_call = ["array.new", "ta.rsi", "plot"]
+must_not_match = []

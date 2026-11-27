@@ -1,0 +1,43 @@
+id = "fix-004"
+category = "fix"
+split = "dev"
+question = 'Convert this Pine Script v5 strategy to v6 without changing its trades or its background colour.'
+input_code = '''
+//@version=5
+strategy("Inside Bar Breakout", overlay = true)
+insideBar = high < high[1] and low > low[1]
+
+var float triggerHigh = na
+if insideBar
+    triggerHigh := high[1]
+
+if not strategy.position_size and close > triggerHigh
+    strategy.entry("Long", strategy.long)
+    triggerHigh := na
+
+if strategy.position_size and (close < low[1] or bar_index - strategy.opentrades.entry_bar_index(0) >= 10)
+    strategy.close("Long")
+
+bgcolor(strategy.position_size ? color.new(color.teal, 85) : na)
+'''
+reference_code = '''
+//@version=6
+strategy("Inside Bar Breakout", overlay = true)
+insideBar = high < high[1] and low > low[1]
+
+var float triggerHigh = na
+if insideBar
+    triggerHigh := high[1]
+
+inPosition = strategy.position_size != 0
+if not inPosition and close > triggerHigh
+    strategy.entry("Long", strategy.long)
+    triggerHigh := na
+
+if inPosition and (close < low[1] or bar_index - strategy.opentrades.entry_bar_index(0) >= 10)
+    strategy.close("Long")
+
+bgcolor(inPosition ? color.new(color.teal, 85) : na)
+'''
+must_call = ["strategy.entry", "strategy.close", "bgcolor"]
+must_not_match = []

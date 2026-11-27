@@ -1,0 +1,6 @@
+id = "generate-004"
+category = "generate"
+split = "dev"
+question = 'Write a Pine Script v6 overlay indicator that plots a Donchian channel from the previous 20 bars, not including the current bar, using ta.highest and ta.lowest, with the length as an input. When the close crosses above the upper line, call alert() once per bar close with a message that contains the ticker and the close rounded to two decimals.'
+must_call = ["ta.highest", "ta.lowest", "alert", "plot"]
+must_not_match = []

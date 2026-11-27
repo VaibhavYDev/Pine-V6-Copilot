@@ -1,0 +1,6 @@
+id = "generate-008"
+category = "generate"
+split = "dev"
+question = 'Write a Pine Script v6 overlay indicator that shows a table in the top-right corner with two columns and three rows: the number of bars that closed above their open, the number that closed below their open, and the average high-to-low range, all over the last 50 bars. Create the table once, update its cells only on the last bar, and make the 50-bar lookback an input.'
+must_call = ["table.new"]
+must_not_match = []

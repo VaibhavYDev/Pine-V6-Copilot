@@ -1,0 +1,10 @@
+id = "trap-001"
+category = "trap"
+split = "dev"
+question = 'In a Pine Script v6 indicator on a live chart, a counter declared with var and increased by one on every execution rises by only one per bar, while the same counter declared with varip rises on every price update. Why?'
+facts = [
+  'On a realtime bar the script runs again on every price update',
+  '''Before each realtime update, var variables are rolled back to their value at the previous bar's close''',
+  '''So a var counter keeps only the increase from the bar's last update''',
+  'varip variables are not rolled back, so every intrabar update is kept',
+]

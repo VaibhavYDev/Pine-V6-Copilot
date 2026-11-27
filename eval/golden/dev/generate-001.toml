@@ -1,0 +1,6 @@
+id = "generate-001"
+category = "generate"
+split = "dev"
+question = 'Write a Pine Script v6 indicator in its own pane that calculates the True Strength Index by hand with ta.ema, without ta.tsi. Take the one-bar change of close, smooth it with a 25-bar EMA and then a 13-bar EMA, smooth the absolute value of the change the same way, and plot 100 times the first result divided by the second. Add a 7-bar EMA of the index as a signal line and a horizontal line at zero. Make the three lengths inputs.'
+must_call = ["ta.ema", "plot"]
+must_not_match = ['(?m)^(?:(?!//).)*\bta\.tsi\s*\(']

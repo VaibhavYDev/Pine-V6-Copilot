@@ -1,0 +1,33 @@
+id = "error-002"
+category = "error"
+split = "dev"
+question = 'This Pine Script v6 indicator should plot how many times close has crossed above its 20-bar volume-weighted moving average, but it does not compile. Explain the error and fix it.'
+input_code = '''
+//@version=6
+indicator("Signal Counter")
+var int signalCount = 0
+
+countSignal(bool condition) =>
+    if condition
+        signalCount := signalCount + 1
+    signalCount
+
+crossUp = ta.crossover(close, ta.vwma(close, 20))
+plot(countSignal(crossUp), "Signals so far", color.teal)
+'''
+error_text = 'Cannot modify global variable "signalCount" in function (CE10088)'
+reference_code = '''
+//@version=6
+indicator("Signal Counter")
+
+countSignal(bool condition) =>
+    var int count = 0
+    if condition
+        count += 1
+    count
+
+crossUp = ta.crossover(close, ta.vwma(close, 20))
+plot(countSignal(crossUp), "Signals so far", color.teal)
+'''
+must_call = ["ta.vwma", "plot"]
+must_not_match = []

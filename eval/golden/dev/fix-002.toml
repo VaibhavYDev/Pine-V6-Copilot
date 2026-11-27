@@ -1,0 +1,48 @@
+id = "fix-002"
+category = "fix"
+split = "dev"
+question = 'Convert this Pine Script v5 strategy to v6 without changing when it enters or exits.'
+input_code = '''
+//@version=5
+strategy("Pullback Re-entry", overlay = true)
+lookback = input.int(10, "Pullback lookback")
+
+var armed = false
+uptrend = close > ta.ema(close, 100)
+pullback = low <= ta.lowest(low, lookback)[1]
+
+if uptrend and pullback
+    armed := true
+else if not uptrend
+    armed := na
+
+if armed and close > high[1]
+    strategy.entry("Long", strategy.long)
+    armed := na
+
+if strategy.position_size > 0 and not uptrend
+    strategy.close("Long")
+'''
+reference_code = '''
+//@version=6
+strategy("Pullback Re-entry", overlay = true)
+lookback = input.int(10, "Pullback lookback")
+
+var armed = false
+uptrend = close > ta.ema(close, 100)
+pullback = low <= ta.lowest(low, lookback)[1]
+
+if uptrend and pullback
+    armed := true
+else if not uptrend
+    armed := false
+
+if armed and close > high[1]
+    strategy.entry("Long", strategy.long)
+    armed := false
+
+if strategy.position_size > 0 and not uptrend
+    strategy.close("Long")
+'''
+must_call = ["ta.ema", "ta.lowest", "strategy.entry", "strategy.close"]
+must_not_match = []

@@ -1,0 +1,6 @@
+id = "generate-002"
+category = "generate"
+split = "dev"
+question = 'Write a Pine Script v6 indicator in its own pane that plots annualized historical volatility in percent: the standard deviation over 20 bars of the one-bar log return of close, using ta.stdev with its default biased estimate, multiplied by the square root of 252 and by 100. Make the length and the bars-per-year figure inputs, and add a second line with the 100-bar simple moving average of the volatility.'
+must_call = ["ta.stdev", "math.log", "plot"]
+must_not_match = []

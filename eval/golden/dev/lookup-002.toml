@@ -1,0 +1,10 @@
+id = "lookup-002"
+category = "lookup"
+split = "dev"
+question = 'What does ta.barssince(condition) return in Pine Script v6, what does it return on a bar where the condition is true, and what does it return before the condition has ever been true?'
+gold_symbols = ["ta.barssince"]
+facts = [
+  'It returns the number of bars since condition was last true',
+  'It returns 0 on a bar where condition is true',
+  'It returns na before condition has been true for the first time',
+]

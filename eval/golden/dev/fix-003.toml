@@ -1,0 +1,34 @@
+id = "fix-003"
+category = "fix"
+split = "dev"
+question = 'Convert this Pine Script v5 indicator to v6 so that it plots the same streak and markers.'
+input_code = '''
+//@version=5
+indicator("Higher Close Streak")
+minStreak = input.int(3, "Highlight from streak length")
+
+higherClose = close > close[1]
+startedNow = higherClose and not nz(higherClose[1])
+
+var int streak = 0
+streak := higherClose ? streak + 1 : 0
+
+plot(streak, "Streak", streak >= minStreak ? color.green : color.gray, style = plot.style_columns)
+plotshape(startedNow, "Streak start", shape.triangleup, location.bottom, color.orange)
+'''
+reference_code = '''
+//@version=6
+indicator("Higher Close Streak")
+minStreak = input.int(3, "Highlight from streak length")
+
+higherClose = close > close[1]
+startedNow = higherClose and not higherClose[1]
+
+var int streak = 0
+streak := higherClose ? streak + 1 : 0
+
+plot(streak, "Streak", streak >= minStreak ? color.green : color.gray, style = plot.style_columns)
+plotshape(startedNow, "Streak start", shape.triangleup, location.bottom, color.orange)
+'''
+must_call = ["plot", "plotshape"]
+must_not_match = []

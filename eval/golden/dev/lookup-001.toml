@@ -1,0 +1,10 @@
+id = "lookup-001"
+category = "lookup"
+split = "dev"
+question = 'In Pine Script v6, what does ta.valuewhen(condition, source, occurrence) return, what does the occurrence argument count, and what is the result before the condition has been true often enough?'
+gold_symbols = ["ta.valuewhen"]
+facts = [
+  'It returns the value that source had on a bar where condition was true',
+  'occurrence 0 means the most recent such bar, 1 the one before it, and so on',
+  'It returns na until condition has been true more than occurrence times',
+]

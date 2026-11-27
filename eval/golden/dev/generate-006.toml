@@ -1,0 +1,6 @@
+id = "generate-006"
+category = "generate"
+split = "dev"
+question = '''Write a Pine Script v6 long-only strategy that uses ta.supertrend with a factor of 3 and an ATR period of 10. Enter long with strategy.entry when the Supertrend direction turns bullish, with an order size that loses 1% of current equity if price falls from the signal bar's close to the Supertrend line. While the position is open, keep its stop at the current Supertrend line with strategy.exit, updated on every bar. Make the factor, ATR period and risk percent inputs, and plot the Supertrend line.'''
+must_call = ["ta.supertrend", "strategy.entry", "strategy.exit", "plot"]
+must_not_match = []

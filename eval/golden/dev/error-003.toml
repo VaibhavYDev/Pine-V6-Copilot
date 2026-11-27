@@ -1,0 +1,25 @@
+id = "error-003"
+category = "error"
+split = "dev"
+question = 'This Pine Script v6 indicator should label the last bar with its change from the previous close, with a plus sign when the change is not negative, but it does not compile. Explain the error and fix it.'
+input_code = '''
+//@version=6
+indicator("Last Change Label", overlay = true)
+barChange = close - close[1]
+changeText = barChange >= 0 ? "+" + str.tostring(barChange, format.mintick) : barChange
+
+if barstate.islast
+    label.new(bar_index, high, changeText, style = label.style_label_down)
+'''
+error_text = 'Cannot call "operator ?:" with argument "expr1"="call "operator +" (series string)". An argument of "series string" type was used but a "series float" is expected. (CE10123)'
+reference_code = '''
+//@version=6
+indicator("Last Change Label", overlay = true)
+barChange = close - close[1]
+changeText = (barChange >= 0 ? "+" : "") + str.tostring(barChange, format.mintick)
+
+if barstate.islast
+    label.new(bar_index, high, changeText, style = label.style_label_down)
+'''
+must_call = ["label.new"]
+must_not_match = []

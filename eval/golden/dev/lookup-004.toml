@@ -1,0 +1,10 @@
+id = "lookup-004"
+category = "lookup"
+split = "dev"
+question = 'What does request.security_lower_tf() return for each chart bar in Pine Script v6, and in what order are the values?'
+gold_symbols = ["request.security_lower_tf"]
+facts = [
+  'It returns an array, not a single value',
+  'The array holds one element for each lower-timeframe bar inside the current chart bar',
+  'The elements are in time order, from the earliest to the latest intrabar',
+]

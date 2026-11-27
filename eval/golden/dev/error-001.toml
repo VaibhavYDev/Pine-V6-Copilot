@@ -1,0 +1,33 @@
+id = "error-001"
+category = "error"
+split = "dev"
+question = 'This Pine Script v6 indicator does not compile. Explain the error and fix it so that the line is still an exponential moving average whose length adapts on every bar to the volatility ratio.'
+input_code = '''
+//@version=6
+indicator("Adaptive EMA", overlay = true)
+baseLength = input.int(20, "Base length", minval = 2)
+
+volatilityRatio = ta.atr(14) / ta.atr(100)
+adaptiveLength = math.max(2, math.round(baseLength * volatilityRatio))
+adaptiveEma = ta.ema(close, adaptiveLength)
+
+plot(adaptiveEma, "Adaptive EMA", color.blue)
+'''
+error_text = 'Cannot call "ta.ema" with argument "length"="adaptiveLength". An argument of "series int" type was used but a "simple int" is expected. (CE10123)'
+reference_code = '''
+//@version=6
+indicator("Adaptive EMA", overlay = true)
+baseLength = input.int(20, "Base length", minval = 2)
+
+volatilityRatio = ta.atr(14) / ta.atr(100)
+adaptiveLength = math.max(2, math.round(nz(baseLength * volatilityRatio, baseLength)))
+
+// ta.ema() needs a simple length, so the EMA is calculated directly to let its length change on every bar.
+var float adaptiveEma = na
+alpha = 2.0 / (adaptiveLength + 1)
+adaptiveEma := na(adaptiveEma) ? close : alpha * close + (1 - alpha) * adaptiveEma
+
+plot(adaptiveEma, "Adaptive EMA", color.blue)
+'''
+must_call = ["ta.atr", "plot"]
+must_not_match = ['(?m)^(?:(?!//).)*\bta\.ema\s*\(\s*close\b']
