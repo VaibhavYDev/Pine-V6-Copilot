@@ -10,8 +10,6 @@ The notes are paraphrased explanations of general Pine v6 behavior. The signatur
 
 ## Placement
 
-Extract the `kb/` and `data/` folders into the repository root alongside `BLUEPRINT.md`. Do **not** overwrite `BLUEPRINT.md`, `CLAUDE.md`, evaluation data, or previous user-authored content. Review any pre-existing `kb/` or `data/` entries before merging.
-
 Expected paths: `kb/notes/*.md`, `kb/scripts/*.pine`, `data/signatures.json`. The project ingestion command reads exactly these paths. The files in `review/` are deliberately outside the ingested `kb/`.
 
 ## Mandatory approval sequence
@@ -50,7 +48,7 @@ Static syntax checks can pass while the official Pine Editor rejects a script. E
 
 ## Optional review helpers
 
-From the **project root** after extracting the ZIP, you can run the read-only corpus preflight without credentials, embeddings or database access:
+From the **project root**, you can run the read-only corpus preflight without credentials, embeddings or database access:
 
 ```powershell
 .\.venv\Scripts\python.exe -m review.offline_preflight
@@ -84,6 +82,10 @@ No TradingView page was fetched or copied for these changes (BLUEPRINT section 4
 
 `complete_namespaces` stays empty, and every entry except `ta.rsi` stays `params_complete: false`.
 
+## Compiler evidence for signatures
+
+- `ta.ema`, `length` as `simple int`: dev task error-001's input script passes a `series int` length to `ta.ema`, and on 2026-11-26 the owner's Pine Editor rejected it with `Cannot call "ta.ema" with argument "length"="adaptiveLength". An argument of "series int" type was used but a "simple int" is expected. (CE10123)`, recorded in `labels/pine_editor.csv`. That one result supports this qualifier only; the entry's other parameter, its return type and its summary are not verified by it. It is a dev benchmark label, cited here as documentation; held-out labels must never be used as knowledge-base evidence.
+
 ## Script revisions (2026-11-13)
 
 - `02`: markers and alerts also require `barstate.isconfirmed`, so they appear only after the crossing bar closes. Historical bars are unchanged.
@@ -92,3 +94,12 @@ No TradingView page was fetched or copied for these changes (BLUEPRINT section 4
 - `08`: stops with a runtime error when the requested timeframe is below the chart's. Comments explain the realtime repainting and the `[1]` with `lookahead_on` alternative.
 - `09`: the average is `na` until the window holds `lookback` closes; before, it averaged fewer values.
 - `10`: counts up, down and unchanged bars by key and plots the share of up bars, showing that `map.get()` returns `na` for a missing key. Before, it plotted `close`.
+
+## Note corrections (2026-11-27)
+
+Six note sections were corrected after the M8.1 review. No section was added or removed, and the notes are still unreviewed.
+
+- `07` "Provisional warnings" is now "Errors and warnings": it names the three narrow error cases recorded in `docs/rules.md` and calls every other finding a warning.
+- `02` "Plot scope": a `plot()` statement directly in the body of a top-level `if` fails to compile, with the owner's recorded message. Other local scopes and other plotting calls remain advice only.
+- `01` "Duplicate function arguments": the sentence about the parser and AST is removed. The remaining claim is still unverified (E07).
+- `01` "Removed `transp` parameter", `01` "Timeframe strings" and `06` "User-defined types": "e.g." is now "for example", which removes a false `e.g` symbol from retrieval.

@@ -10,7 +10,7 @@ A `var` array persists across bar calculations, while a freshly created array ca
 Maps associate keys with values. Use a declared key and value type such as `map<string, float>` and `map.put(...)` or `map.get(...)` for lookup. Do not assume an absent key returns a meaningful numeric value.
 
 ## User-defined types
-A Pine `type` declaration groups named fields, e.g. `type RangeInfo` with `float highValue` and `float lowValue` fields. This is a language structure for data representation, not a trading signal by itself.
+A Pine `type` declaration groups named fields, for example `type RangeInfo` with `float highValue` and `float lowValue` fields. This is a language structure for data representation, not a trading signal by itself.
 
 ## Persistent variables
 Use `var` for values intended to retain state between bars. Understand whether a value updates once per bar, intrabar, or with higher-timeframe data before building a stateful signal.

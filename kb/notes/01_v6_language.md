@@ -16,13 +16,13 @@ In v6 a Boolean is not `na`. Code that previously treated `na`, `true`, and `fal
 Do not pass `when=` to `strategy.entry(...)` or the other applicable v6 order functions. Calculate a Boolean condition and place the order call inside an `if` block.
 
 ## Removed `transp` parameter
-The former `transp=` parameter has been removed. Use `color.new(baseColor, transparency)` for a color with transparency, e.g. `plot(close, color=color.new(color.blue, 50))`.
+The former `transp=` parameter has been removed. Use `color.new(baseColor, transparency)` for a color with transparency, for example `plot(close, color=color.new(color.blue, 50))`.
 
 ## Duplicate function arguments
-Pass each named parameter only once in a function call. Providing the same named argument twice is invalid; a parser may still produce an AST that a deterministic checker must inspect.
+Pass each named parameter only once in a function call. Providing the same named argument twice is invalid.
 
 ## Constant integer division
 In Pine v6, `5 / 2` can produce `2.5`. Do not assume the older integer-truncating behavior. Use an explicit conversion or rounding only when the intended behavior calls for it.
 
 ## Timeframe strings
-The `timeframe.period` value now includes a multiplier, e.g. `"1D"` rather than `"D"`. Compare timeframe strings carefully; a false comparison may produce no compiler error.
+The `timeframe.period` value now includes a multiplier, for example `"1D"` rather than `"D"`. Compare timeframe strings carefully; a false comparison may produce no compiler error.
