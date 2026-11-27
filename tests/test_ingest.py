@@ -1,5 +1,6 @@
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import psycopg
@@ -121,6 +122,41 @@ def test_the_content_hash_changes_with_the_embedding_model_but_not_the_key() -> 
     assert digest != content_hash(chunk, EmbeddingSettings("key", "model-b", 768))
 
 
+def test_the_content_hash_changes_with_everything_else_that_shapes_the_vector(monkeypatch: pytest.MonkeyPatch) -> None:
+    chunk = Chunk("kb/notes/x.md", "Heading", "Body", "note", [])
+    settings = EmbeddingSettings("key", "model-a", 768)
+    digest = content_hash(chunk, settings)
+    assert digest != content_hash(chunk, EmbeddingSettings("key", "model-a", 1536))
+    with monkeypatch.context() as patch:
+        patch.setattr("ingest.DOCUMENT_TASK", "RETRIEVAL_QUERY")
+        assert content_hash(chunk, settings) != digest
+    with monkeypatch.context() as patch:
+        patch.setattr("ingest.embedding_input", lambda chunk: chunk.body)
+        assert content_hash(chunk, settings) != digest
+    assert content_hash(chunk, settings) == digest
+
+
+def test_the_content_hash_changes_with_the_stored_symbols_and_search_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    chunk = Chunk("kb/notes/x.md", "Heading", "Body", "note", ["ta.rsi"])
+    settings = EmbeddingSettings("key", "model-a", 768)
+    digest = content_hash(chunk, settings)
+    monkeypatch.setattr("ingest.search_text", lambda chunk: f"{chunk.heading}\n{chunk.body}")
+    rebuilt = content_hash(chunk, settings)
+    assert rebuilt != digest
+    # This search text ignores the symbols, so only the hashed symbols can tell the next two chunks apart.
+    assert content_hash(replace(chunk, symbols=["ta.rsi", "ta.sma"]), settings) != rebuilt
+
+
+def test_unchanged_chunks_keep_their_content_hashes(knowledge_base: tuple[Path, Path]) -> None:
+    settings = EmbeddingSettings("key", "model-a", 768)
+    digests = [content_hash(chunk, settings) for chunk in read_chunks(*knowledge_base)]
+    assert digests == [content_hash(chunk, settings) for chunk in read_chunks(*knowledge_base)]
+    assert len(set(digests)) == len(digests)
+    # A fixed value: an unintended change to what is hashed would re-embed every chunk on the next ingest.
+    chunk = Chunk("kb/notes/x.md", "Heading", "Body", "note", ["ta.rsi"])
+    assert content_hash(chunk, settings) == "74b29546477a5d971dfe377fc932b3d30db26ba5af2f254b5890c1ed6c44fa10"
+
+
 def test_a_missing_knowledge_base_folder_is_an_error(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="is not a directory"):
         read_chunks(tmp_path / "kb", tmp_path / "data" / "signatures.json")
@@ -200,6 +236,19 @@ def test_changing_the_embedding_model_embeds_every_chunk_again(
     ingest(*knowledge_base)
     monkeypatch.setenv("EMBED_MODEL", "another-embedding-model")
     assert ingest(*knowledge_base) == IngestCounts(added=5, removed=5, unchanged=0)
+
+
+def test_a_change_in_how_search_text_is_built_replaces_every_stored_row(
+    database: str,
+    embed_calls: list[tuple[list[str], str]],
+    knowledge_base: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ingest(*knowledge_base)
+    monkeypatch.setattr("ingest.search_text", lambda chunk: f"{chunk.heading}\n{chunk.body}")
+    assert ingest(*knowledge_base) == IngestCounts(added=5, removed=5, unchanged=0)
+    [(text,)] = stored(database, "select search_text from chunks where heading = 'ta.rsi'")
+    assert text.endswith("Relative strength index of source over length bars.")
 
 
 def test_a_failed_write_keeps_the_previous_rows(

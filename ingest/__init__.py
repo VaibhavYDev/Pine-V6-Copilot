@@ -16,6 +16,7 @@ SIGNATURES_FILE = Path(__file__).resolve().parents[1] / "data" / "signatures.jso
 MAX_SECTION_CHARS = 2_000
 # Texts per embedding request. The installed SDK documents no limit, so this stays modest.
 EMBED_BATCH_SIZE = 50
+DOCUMENT_TASK = "RETRIEVAL_DOCUMENT"
 ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
 DOTTED_NAME = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
 
@@ -71,8 +72,12 @@ def ingest(kb: Path, signatures: Path) -> IngestCounts:
 def embed_chunks(chunks: list[Chunk]) -> list[list[float]]:
     vectors = []
     for batch in batched(chunks, EMBED_BATCH_SIZE):
-        vectors += client.embed([f"{chunk.heading}\n\n{chunk.body}" for chunk in batch], "RETRIEVAL_DOCUMENT")
+        vectors += client.embed([embedding_input(chunk) for chunk in batch], DOCUMENT_TASK)
     return vectors
+
+
+def embedding_input(chunk: Chunk) -> str:
+    return f"{chunk.heading}\n\n{chunk.body}"
 
 
 def read_chunks(kb: Path, signatures: Path) -> list[Chunk]:
@@ -169,6 +174,12 @@ def search_text(chunk: Chunk) -> str:
 
 
 def content_hash(chunk: Chunk, settings: EmbeddingSettings) -> str:
-    """Covers the embedding model and size too, so changing either re-embeds every chunk."""
-    fields = [settings.model, settings.dim, chunk.kind, chunk.source, chunk.heading, chunk.body]
+    """Covers every stored field and all that shapes the vector: the embedding model, size, task and input text.
+
+    So a change to any of them, including a change in how symbols or search text are built, replaces the row.
+    """
+    fields = [
+        settings.model, settings.dim, DOCUMENT_TASK, embedding_input(chunk),
+        chunk.kind, chunk.source, chunk.heading, chunk.body, chunk.symbols, search_text(chunk),
+    ]
     return hashlib.sha256(json.dumps(fields).encode("utf-8")).hexdigest()
