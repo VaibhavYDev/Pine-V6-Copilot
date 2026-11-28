@@ -1,7 +1,7 @@
 # Common indicator patterns
 
 ## Moving averages
-`ta.sma(source, length)` smooths values with equal weighting; `ta.ema(source, length)` gives more weight to recent observations. Keep length inputs positive and label plots clearly.
+`ta.sma(source, length)` smooths values with equal weighting; `ta.ema(source, length)` gives more weight to recent observations. `ta.ema` requires its `length` to be a `simple int` or a weaker-qualified value, such as a constant or an input; a `series int` length is not accepted. Keep length inputs positive and label plots clearly.
 
 ## EMA crossover signal
 Compute both moving averages on every bar. A crossover signal can be expressed as `ta.crossover(fast, slow)`, while `ta.crossunder(fast, slow)` detects the opposite transition. These signal conditions should be evaluated consistently on each bar.

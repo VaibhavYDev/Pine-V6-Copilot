@@ -28,7 +28,7 @@ Expected paths: `kb/notes/*.md`, `kb/scripts/*.pine`, `data/signatures.json`. Th
 
 ## Coverage
 
-- 7 Markdown note files, 43 short note sections.
+- 7 Markdown note files, 50 short note sections.
 - 10 original Pine v6 illustrative scripts, all compiled by the owner on 2026-11-26 and none approved.
 - 31 partial function signature records; 0 complete namespaces.
 
@@ -103,3 +103,42 @@ Six note sections were corrected after the M8.1 review. No section was added or 
 - `02` "Plot scope": a `plot()` statement directly in the body of a top-level `if` fails to compile, with the owner's recorded message. Other local scopes and other plotting calls remain advice only.
 - `01` "Duplicate function arguments": the sentence about the parser and AST is removed. The remaining claim is still unverified (E07).
 - `01` "Removed `transp` parameter", `01` "Timeframe strings" and `06` "User-defined types": "e.g." is now "for example", which removes a false `e.g` symbol from retrieval.
+
+## Note changes (M8.3, 2026-11-27)
+
+Five sections were rewritten and seven added, so the notes now have 50 sections. They were written after the benchmark was frozen, and all remain unreviewed. "Owner finding" is a documentation finding the owner supplied for M8.3. "Secondary" is BLUEPRINT section 9.3 and `docs/rules.md`, which summarise the v6 migration guide and hold no Pine Editor result for these items.
+
+| Section | Change | Evidence | Still to verify |
+| --- | --- | --- | --- |
+| `01` Version annotation | No annotation means version 1 | Owner finding (script structure page) | Wording |
+| `01` Duplicate function arguments | v6 rejects a second argument for the same parameter | Owner finding (migration guide). It replaces the "still unverified" status in the M8.2 list above; checker rule E07 itself stays untested | Wording |
+| `01` Constant integer division | Integer constants can divide to a fraction in v6, unlike v5 | Owner finding (migration guide); "can alter results without any compiler error" is secondary (`docs/rules.md` W01) | Wording |
+| `02` Moving averages | `ta.ema` requires a `simple int` length or a weaker qualifier, such as a constant or an input; a `series int` is not accepted | Owner finding (reference manual); the owner's compile result for dev error-001 agrees. This is what dev task error-001 tests, so its dev result is not independent of this section | Wording |
+| `03` ATR-based protective levels | `strategy.position_avg_price` is `na` until an entry fills; default fill timing; `process_orders_on_close` and `calc_on_order_fills`; tick-distance exits | Owner direction (strategies FAQ), which set the topics but not the content. Every description in the section is Claude Code's and unverified | Each description |
+| `01` Lazy `and` and `or` (new) | W07 | Secondary. This is what dev task fix-005 tests, so its dev result is not independent of this section | Against the migration guide |
+| `01` History references on literals and fields (new) | E05, E06 | Secondary | Against the migration guide |
+| `01` `for` loop boundaries (new) | W08 | Secondary | Against the migration guide |
+| `01` Older function names (new) | E11 | BLUEPRINT 9.3 and `docs/rules.md` E11, which describe general compiler behaviour rather than the v6 migration guide; the E11 fixtures have no Pine Editor result | That v6 rejects each name |
+| `03` v6 strategy defaults and limits (new) | W03, W04 | Secondary | Against the migration guide |
+| `03` Absolute and relative exit levels (new) | W05 | Secondary | Against the migration guide |
+| `06` Negative array indices (new) | W10 | Secondary | Against the migration guide |
+
+Not written, because neither the owner's findings nor the repository give enough detail to state them safely: E08 (a positive `linewidth`), E09 (`na` where a fixed constant is required, and an `if` or `switch` with no final branch), W02 (changed colour constants and the default label text colour), W09 (a request inside another request), and the two qualifier items in section 9.3 (a series `offset`, and a mutable variable passed where a `simple` value is required). Each needs a finding from the migration guide before a note is drafted.
+
+Script 07's comment, and its 2026-11-13 revision note above, say the exit is active on the bar where the entry fills. That fill-bar claim is unverified, since the script's behaviour check is pending. Changing the script needs the owner's decision, because it resets the script's compile record.
+
+## Signature verification checklist (M8.3)
+
+The repository holds no evidence that settles these, so `data/signatures.json` is unchanged. Check each in the v6 Reference Manual and record the outcome here.
+
+| Entry | Current value | To check | If it differs |
+| --- | --- | --- | --- |
+| `map.put` | Returns `V`: the key's previous value, or `na` for a new key | The return value | Correct `returns` and the summary |
+| `input.float` | `defval` is `const int/float` | The type and qualifier of `defval` | Correct the type |
+| `ta.macd` | Returns MACD line, signal line and histogram, each `series float` | Order and types. Comparing script 04 with the built-in MACD on a chart would also show the order | Correct `returns` and the summary |
+| `ta.bb` | Returns basis, upper band and lower band | Order | Correct the summary |
+| `ta.highest`, `ta.lowest`, `ta.stdev`, `ta.bb` | `length` is `series int` | The qualifier of each `length` | Change it to the stated qualifier |
+| `ta.stdev` | No `biased` parameter listed | Whether an optional `biased` parameter exists, with its type, qualifier and default | Add it; `params_complete` stays `false` until every parameter is listed and verified |
+| `array.avg` | Returns `series int/float` | Whether int and float arrays have separate overloads with different return types | Record each overload's return type |
+
+The owner listed these checks in M8.3. The `ta.stdev` `biased` item bears on dev task generate-002, which relies on that parameter's default, so adding the parameter would make that task's dev result less independent of the knowledge base.

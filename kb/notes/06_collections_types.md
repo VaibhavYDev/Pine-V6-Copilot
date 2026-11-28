@@ -17,3 +17,6 @@ Use `var` for values intended to retain state between bars. Understand whether a
 
 ## History and warm-up
 A historical reference such as `close[1]` may be unavailable at the start of a dataset. Handle early-bar `na` values with appropriate guards instead of assuming every bar has complete history.
+
+## Negative array indices
+In v6, `array.get()`, `array.set()`, `array.insert()` and `array.remove()` accept a negative index counted back from the end, so `-1` is the last element and `-2` the one before it. Check `array.size()` before using either kind of index.
