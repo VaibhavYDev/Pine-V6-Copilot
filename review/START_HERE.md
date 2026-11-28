@@ -142,3 +142,51 @@ The repository holds no evidence that settles these, so `data/signatures.json` i
 | `array.avg` | Returns `series int/float` | Whether int and float arrays have separate overloads with different return types | Record each overload's return type |
 
 The owner listed these checks in M8.3. The `ta.stdev` `biased` item bears on dev task generate-002, which relies on that parameter's default, so adding the parameter would make that task's dev result less independent of the knowledge base.
+
+## Signature verification results (2026-11-28)
+
+The owner checked the seven groups above on 2026-11-28 with the v6 Reference Manual and the Pine Editor, on a BANKNIFTY 15-minute chart; the times are the owner's. The probe scripts are not in the repository, so their hashes are not recorded. Each fact is labelled by its evidence:
+- **documentation:** the owner's reading of the reference manual;
+- **compiled:** the Pine Editor's verdict on a probe;
+- **observed:** values the owner saw on the chart;
+- **stated:** a fact the owner gave without saying which of the three it came from.
+
+`data/signatures.json` stays unchanged until the owner approves the schema change proposed in M8.4A.
+
+1. `map.put` (07:16:28), tested on a `map<string, float>`:
+   - Compiled: yes.
+   - Observed: a new key returned `na`; replacing 25.0 with 75.0 returned 25.0; a later `map.get` returned 75.0.
+   - Effect: the entry's return value is confirmed for this map type.
+2. `input.float` (07:20:15):
+   - Documentation: `defval` is `const int/float`, the return type is `input float`, and there are two overloads.
+   - Stated: an optional `active` parameter, `input bool`, default `true`.
+   - Compiled: an integer default and a float default were both accepted.
+   - Observed: 10.00 and 10.50.
+   - Not compiler-tested: the other parameters.
+   - Effect: `defval` is confirmed; `active` and the second overload are to be added.
+3. `ta.macd` (07:22:00):
+   - Compiled: yes.
+   - Stated: returns MACD, signal and histogram in that order, each `series float`; `source` is `series int/float`; `fastlen`, `slowlen` and `siglen` are `simple int`.
+   - Observed: the three values matched independently calculated ones to the eight decimals shown, on the observed bar.
+   - Effect: the entry is confirmed.
+4. `ta.bb` (07:23:06):
+   - Documentation: the first parameter is named `series`, not `source`.
+   - Stated: `series` is `series int/float`, `length` is `series int` and `mult` is `simple int/float`; returns basis, upper and lower in that order, each `series float`.
+   - Compiled: yes.
+   - Observed: the values matched to the eight decimals shown, on the observed bar.
+   - Effect: the entry, which already names the parameter `series`, is confirmed.
+5. Series lengths (07:24:54):
+   - Compiled: `ta.highest`, `ta.lowest`, `ta.stdev` and `ta.bb` accepted a `series int` length alternating between 10 and 20.
+   - Documentation: `ta.highest` and `ta.lowest` have a one-argument and a two-argument form. Only the two-argument forms were compiled.
+   - Effect: `series int` lengths are confirmed for the tested forms. The one-argument forms are to be added from documentation alone.
+6. `ta.stdev` (07:25:53):
+   - Stated: `biased` is an optional `series bool`, default `true`.
+   - Compiled: a dynamic `series bool` was accepted.
+   - Observed: 1.41421356 by default and with `biased` true; 1.58113883 unbiased, and with the dynamic value on the observed bar.
+   - Effect: `biased` is to be added.
+7. `array.avg`:
+   - Documentation: a `series int` and a `series float` overload; an empty array gives `na`.
+   - Observed (07:27:43): integer and float arrays holding 1, 2, 3 and 4 both showed 2.50000000.
+   - Compiled and observed (07:28:35): the integer array's average assigned to a `series int` variable compiled and showed 2.50.
+   - Compiled (07:29:27): the float array's average assigned to a `series int` variable failed with `Cannot assign a value of the "series float" type to the "typedAverage" variable. The variable is declared with the "series int" type. (CE10173)`.
+   - Effect: both overloads and the empty-array `na` are to be recorded. The fractional value shown for the integer overload is kept as an observation, not as a rule.
