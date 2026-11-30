@@ -336,9 +336,12 @@ Names, parameters and types are facts. Summaries are in the owner's words; the v
 }
 ```
 
-- `params_complete: true` means the list holds every parameter of that function. Only then can the checker call an unknown named argument an error.
+- `params_complete: true` means the list holds every parameter of every form of that function. Only then can the checker call an unknown named argument an error.
 - `complete_namespaces` lists namespaces, such as `"ta"`, where **every** v6 function is in the file. Only then can the checker call an unknown function an error. Section 9.5 explains why.
 - Start with the functions the tasks use. Fill one namespace at a time, and add it to `complete_namespaces` when it is finished.
+- **Schema version 2.** A file with `"schema_version": 2` can record every form of a function and its evidence. A file without `schema_version`, or with `"schema_version": 1`, is version 1 and may use none of the following fields. The entry's own `params`, `returns`, `returns_order` and `evidence` describe its first form. `overloads` lists the other forms, each with its own `params`, `returns`, `returns_order` and `evidence`; `"method": true` on an overload marks a method-call form, whose receiver is its first parameter. A parameter may add `"required": false`, optionally with a `default` written as Pine source text, or `"variadic": true` for a repeatable last parameter, which has no default and is not required. `returns_order` labels the elements of a tuple return, in order. Ingest rejects other versions, unknown or repeated fields and invalid combinations before it embeds anything or touches the database.
+- **Evidence** belongs to one form. Each record gives its `kind` (`documentation`, `compilation` with an `outcome` of `accepted` or `rejected`, or `observed`), a `date`, a `ref` and what it `covers`: parameters of that form, `returns`, or, in a documentation record on the first form, `overloads`, meaning the documented list of forms. A `ref` is a file under `review/`, `labels/` or `docs/`, never a benchmark task or benchmark label, or for documentation a Pine Script documentation URL; a compilation ref into `labels/pine_editor.csv` must name a fixture or knowledge-base script whose recorded result matches its outcome. Every record must support the entry as written: a contradicting result means the entry is corrected first. A rejected compilation never counts as compiling, and testing one form or parameter verifies only that. In version 2, `params_complete: true` needs documentation covering every parameter and the return of every form, and `overloads` on the first form, and a namespace in `complete_namespaces` needs `params_complete: true` on each of its functions; the validator cannot check that the file holds every function of a namespace. Evidence is not rendered, so changing it never re-embeds a chunk.
+- Draft entries for new batches stay in `review/signature_drafts/`, which ingest never reads. An entry in `data/signatures.json` without evidence is unverified, as the starter list still is.
 
 ### 8.3 Database schema (tested)
 
@@ -648,7 +651,7 @@ The owner writes E01, E02 and E13 by hand to learn the AST. Claude Code implemen
 
 1. **Notes:** one chunk per `##` section. The heading is the file title plus the section title. Warn when a section is over 2,000 characters. Do not split it silently.
 2. **Scripts:** one chunk per file. The heading is the first comment line.
-3. **Signatures:** one chunk per function. The heading is the name. The body is the signature line and the summary.
+3. **Signatures:** one chunk per function. The heading is the name. The body is one line per form, then the summary.
 4. **Clean the text:** Unicode NFKC, and remove zero-width characters.
 5. **`symbols`:** every dotted name in the chunk, found with a regular expression. For a signature, the function name.
 6. **`search_text`:** heading, body, the symbols, and the symbols again with dots turned into spaces. Section 10.4 explains why.
@@ -705,7 +708,7 @@ This is Reciprocal Rank Fusion. Each list gives a chunk `1 / (60 + rank)` and th
 
 ### 10.3 What goes into the prompt
 
-- Signatures first, one line each: `ta.rsi(source: series int/float, length: simple int) → series float`.
+- Signatures first, one line per form, such as `ta.rsi(source: series int/float, length: simple int) → series float`; a function with several forms or a method form gives several lines, and a method form names its receiver's type. A signature's form lines go in together or not at all, so a signature is never cut; its summary is left out.
 - Then chunks in rank order, each as its heading and body, until the reference reaches about 6,000 characters.
 - The response lists the headings that were used as `sources`.
 
