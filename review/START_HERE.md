@@ -84,7 +84,7 @@ No TradingView page was fetched or copied for these changes (BLUEPRINT section 4
 
 ## Compiler evidence for signatures
 
-- `ta.ema`, `length` as `simple int`: dev task error-001's input script passes a `series int` length to `ta.ema`, and on 2026-11-26 the owner's Pine Editor rejected it with `Cannot call "ta.ema" with argument "length"="adaptiveLength". An argument of "series int" type was used but a "simple int" is expected. (CE10123)`, recorded in `labels/pine_editor.csv`. That one result supports this qualifier only; the entry's other parameter, its return type and its summary are not verified by it. It is a dev benchmark label, cited here as documentation; held-out labels must never be used as knowledge-base evidence.
+- `ta.ema`, `length` as `simple int`: dev task error-001's input script passes a `series int` length to `ta.ema`, and on 2026-11-26 the owner's Pine Editor rejected it with `Cannot call "ta.ema" with argument "length"="adaptiveLength". An argument of "series int" type was used but a "simple int" is expected. (CE10123)`, recorded in `labels/pine_editor.csv`. That one result supports this qualifier only; the entry's other parameter, its return type and its summary are not verified by it. It is a dev benchmark label, cited here as documentation; held-out labels must never be used as knowledge-base evidence. Nor can it back a version 2 signature evidence record: no evidence record may rest on a benchmark label, dev or held-out.
 
 ## Script revisions (2026-11-13)
 

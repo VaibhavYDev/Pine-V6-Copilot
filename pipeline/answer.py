@@ -309,8 +309,9 @@ def build_reference(chunks: list[RetrievedChunk]) -> tuple[str, list[RetrievedCh
 
 
 def reference_text(chunks: list[RetrievedChunk]) -> str:
-    """One line per signature, then each note or script as its heading and body."""
-    lines = [chunk.body.split("\n", 1)[0] for chunk in chunks if chunk.kind == "signature"]
+    """Every form line of each signature, without its summary, then each note or script as its heading and body."""
+    signatures = [chunk.body.rsplit("\n", 1)[0] for chunk in chunks if chunk.kind == "signature"]
+    lines = [line for signature in signatures for line in signature.split("\n")]
     blocks = [f"{chunk.heading}\n{chunk.body}" for chunk in chunks if chunk.kind != "signature"]
     return "\n\n".join(part for part in ["\n".join(lines), *blocks] if part)
 

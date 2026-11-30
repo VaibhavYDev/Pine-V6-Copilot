@@ -1,5 +1,6 @@
 import logging
 import socket
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -64,6 +65,23 @@ SCRIPT = RetrievedChunk(
     ["strategy.entry", "strategy.long"], 0.016,
 )
 CHUNKS = [RSI, NOTE, SCRIPT]
+# A synthetic version 2 signature chunk, not a Pine built-in: a tuple form and a method form.
+PAIR = RetrievedChunk(
+    7,
+    "data/signatures.json",
+    "probe.pair",
+    "probe.pair(id: map<string, float>, key: series string) → "
+    "[value: series float, updated map: map<string, float>]\n"
+    "(id: map<string, float>).pair(key: series string) → series float\n"
+    "Synthetic record for tests.",
+    "signature",
+    ["probe.pair"],
+)
+
+
+def signature(chunk_id: int, lines: list[str]) -> RetrievedChunk:
+    name, body = f"probe.f{chunk_id}", "\n".join([*lines, "Synthetic record for tests."])
+    return RetrievedChunk(chunk_id, "data/signatures.json", name, body, "signature", [name])
 
 
 def reply(text: str, finish_reason: str | None = "stop", attempts: int = 1) -> Reply:
@@ -247,6 +265,34 @@ def test_a_chunk_too_big_for_the_reference_is_skipped_whole_and_later_ones_still
     assert used == [RSI, NOTE]
     assert "x" * 100 not in reference
     assert len(reference) <= REFERENCE_CHARS
+
+
+def test_the_reference_has_every_form_line_of_each_signature_but_not_its_summary() -> None:
+    reference, used = build_reference([NOTE, PAIR, RSI])
+    assert used == [PAIR, RSI, NOTE]
+    signature_lines = [*PAIR.body.split("\n")[:2], RSI.body.split("\n")[0]]
+    assert reference == "\n".join(signature_lines) + f"\n\n{NOTE.heading}\n{NOTE.body}"
+    assert "Synthetic record for tests." not in reference
+
+
+def test_a_multi_form_signature_that_fills_the_budget_exactly_is_kept_whole() -> None:
+    lines = ["probe.f8(value: series float) → series float", "id.f8() → series float"]
+    note = replace(NOTE, body="x" * (REFERENCE_CHARS - len("\n".join(lines)) - len(f"\n\n{NOTE.heading}\n")))
+    reference, used = build_reference([signature(8, lines), note])
+    assert (len(reference), used) == (REFERENCE_CHARS, [signature(8, lines), note])
+    longer = replace(note, body=f"{note.body}x")
+    assert build_reference([signature(8, lines), longer]) == ("\n".join(lines), [signature(8, lines)])
+
+
+def test_a_signature_that_does_not_fit_is_left_out_whole_and_later_chunks_still_fit() -> None:
+    note = replace(NOTE, body="short")
+    room = len(f"\n\n{note.heading}\n{note.body}") + 10
+    fixed = len("probe.f8(: series float) → series float")
+    long_line = f"probe.f8({'x' * (REFERENCE_CHARS - room - fixed)}: series float) → series float"
+    second = ["probe.f9(value: series int) → series int", "id.f9() → series int"]
+    reference, used = build_reference([signature(8, [long_line]), signature(9, second), note])
+    assert used == [signature(8, [long_line]), note]
+    assert reference == f"{long_line}\n\n{note.heading}\n{note.body}"
 
 
 def test_a_reply_without_code_is_a_plain_answer_and_is_not_checked(writer: SimpleNamespace) -> None:

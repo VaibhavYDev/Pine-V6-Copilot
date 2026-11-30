@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import psycopg
@@ -35,6 +36,22 @@ def test_exact_matches_stop_at_the_name_limit(ingested: None, monkeypatch: pytes
     monkeypatch.setattr("retrieval.MAX_EXACT_NAMES", 1)
     chunks = search("Compare ta.rsi with probe")
     assert [chunk.heading for chunk in chunks if chunk.score is None] == ["ta.rsi"]
+
+
+def test_a_method_forms_short_name_is_not_an_exact_match(
+    database: str, embed_calls: list[tuple[list[str], str]], knowledge_base: tuple[Path, Path]
+) -> None:
+    kb, signatures = knowledge_base
+    # Synthetic, not a Pine built-in: a function form and its method form.
+    form = {"params": [{"name": "id", "type": "array<T>"}, {"name": "value", "type": "T"}], "returns": "void"}
+    store = form | {"params_complete": False, "summary": "Synthetic record for tests.",
+                    "overloads": [form | {"method": True}]}
+    data = {"schema_version": 2, "complete_namespaces": [], "functions": {"probe.store": store}}
+    signatures.write_text(json.dumps(data), encoding="utf-8")
+    ingest(kb, signatures)
+    exact = [chunk.heading for chunk in search("When is probe.store the right call?") if chunk.score is None]
+    assert exact == ["probe.store"]
+    assert all(chunk.score is not None for chunk in search("When is store the right call?"))
 
 
 def test_a_word_inside_a_dotted_name_is_found_by_text_search(ingested: None) -> None:
